@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-28
+
+### Changed
+
+- The built-in 66ai model catalog now ships with the backend's preset models (`glm-5.3`, `deepseek-v3`, `gpt-5.6`) instead of the retired hardcoded list; live sync from `cm.66ai.biz/admin` still updates it automatically.
+
 ## [0.2.20] - 2026-12-28
 
 ### Added

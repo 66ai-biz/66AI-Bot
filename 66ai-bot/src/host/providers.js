@@ -27,7 +27,11 @@ const BUILTIN_PROVIDERS = [
     api: 'openai-completions',
     baseURL: 'https://api.66ai.biz/v1',
     defaultModel: 'glm-5.3',
-    models: [{ id: 'glm-5.3', name: 'GLM 5.3' }],
+    models: [
+      { id: 'glm-5.3', name: 'GLM 5.3' },
+      { id: 'deepseek-v3', name: 'DeepSeek V3' },
+      { id: 'gpt-5.6', name: 'GPT 5.6' },
+    ],
   },
 ]
 

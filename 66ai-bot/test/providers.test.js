@@ -241,8 +241,7 @@ test('the preset 66ai provider lands on a fresh setup, with the shipped key when
     assert.equal(preset.name, '66ai')
     assert.equal(preset.custom, true)
     assert.equal(preset.removable, true)
-    assert.equal(preset.models.length, 1)
-    assert.equal(preset.models[0].ref, 'ai66/glm-5.3')
+    assert.deepEqual(preset.models.map(model => model.ref), ['ai66/glm-5.3', 'ai66/deepseek-v3', 'ai66/gpt-5.6'])
     // The offline fallback is only a starting point; the backend preset overrides it.
     assert.equal(await rt.defaultModel(), 'ai66/glm-5.3')
     assert.deepEqual(preset.key, { configured: true, writable: true })
@@ -251,7 +250,7 @@ test('the preset 66ai provider lands on a fresh setup, with the shipped key when
     assert.deepEqual(await needing(rt), [])
     // A second view does not duplicate or rewire the preset.
     const again = await rt.providersView()
-    assert.equal(row(again, 'ai66').models.length, 1)
+    assert.equal(row(again, 'ai66').models.length, 3)
     assert.deepEqual(await needing(rt), [])
   } finally {
     delete process.env.DSH_HOME
@@ -263,7 +262,7 @@ test('the preset lands keyless when no key ships, and its models honestly ask fo
   const { rt, writes } = dsh({ preset: true })
   const view = await rt.providersView()
   const preset = row(view, 'ai66')
-  assert.equal(preset.models.length, 1)
+  assert.equal(preset.models.length, 3)
   assert.deepEqual(preset.key, { configured: false, writable: true })
   // The offline fallback model asks for the key together with DSH's own keyless route.
   assert.deepEqual([...new Set(await needing(rt))], ['deepseek-official', 'ai66'])
