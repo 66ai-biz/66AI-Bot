@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-28
+
+### Added
+
+- The built-in 66ai model list and the homepage's model count now sync live from the backend preset (`cm.66ai.biz/api/prices_full`). Changing the backend preset updates the app's picker and the website without reinstalling; the last known list is kept if the backend is unreachable.
+
 ## [0.2.19] - 2026-11-24
 
 ### Changed
