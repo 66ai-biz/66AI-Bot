@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { Arch } from 'electron-builder'
-import { archProblem, beforePack, cleanOldPacks, officeRuntimeRequest } from '../scripts/before-pack.mjs'
+import { archProblem, beforePack, cleanOldPacks, officeRuntimeRequest, syncPluginSource } from '../scripts/before-pack.mjs'
 import { runtimeTarget } from '../scripts/prepare-runtime.mjs'
 
 test('a build for the architecture of this Node goes on', async () => {
@@ -61,4 +61,28 @@ test('the Office payload goes next to the asar for a platform the lock pins', ()
   assert.equal(request.output, join('app-dir', 'build', 'runtime'))
   assert.throws(() => officeRuntimeRequest({ arch: Arch.arm64, electronPlatformName: 'win32', packager: { projectDir: 'app-dir' } }), /No Office runtime payload for win32 arm64/)
   assert.match(readFileSync(new URL('../electron-builder.yml', import.meta.url), 'utf8'), /from: build\/runtime\/primary-runtime\r?\n\s+to: primary-runtime/u)
+})
+
+test('packing refreshes the local file: plugin instead of shipping a stale node_modules copy', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'aibot-plugin-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const appDir = join(root, 'app')
+  const sourceDir = join(root, '66ai-bot')
+  const installed = join(appDir, 'node_modules', '66ai-bot')
+  mkdirSync(join(sourceDir, 'src', 'host'), { recursive: true })
+  mkdirSync(join(installed, 'src', 'host'), { recursive: true })
+  writeFileSync(join(appDir, 'package.json'), JSON.stringify({ version: '0.2.23' }))
+  writeFileSync(join(sourceDir, 'package.json'), JSON.stringify({ version: '0.2.23' }))
+  writeFileSync(join(sourceDir, 'src', 'host', 'providers.js'), 'NEW_SYNC_CODE')
+  writeFileSync(join(sourceDir, 'src', 'host', 'backend-models.mjs'), 'MODEL_SYNC')
+  writeFileSync(join(installed, 'package.json'), JSON.stringify({ version: '0.2.17' }))
+  writeFileSync(join(installed, 'src', 'host', 'providers.js'), 'OLD_CODE')
+
+  assert.equal(syncPluginSource(appDir, sourceDir), true)
+  assert.equal(readFileSync(join(installed, 'package.json'), 'utf8'), JSON.stringify({ version: '0.2.23' }))
+  assert.equal(readFileSync(join(installed, 'src', 'host', 'providers.js'), 'utf8'), 'NEW_SYNC_CODE')
+  assert.equal(readFileSync(join(installed, 'src', 'host', 'backend-models.mjs'), 'utf8'), 'MODEL_SYNC')
+
+  writeFileSync(join(sourceDir, 'package.json'), JSON.stringify({ version: '0.2.24' }))
+  assert.throws(() => syncPluginSource(appDir, sourceDir), /does not match app version/)
 })

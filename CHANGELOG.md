@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.23] - 2026-12-28
+
+### Fixed
+
+- The installer packed a stale local `file:` copy of the `66ai-bot` plugin from `node_modules` (0.2.17), so v0.2.18–v0.2.22 shipped the old built-in model list and never ran the backend model sync. `beforePack` now refreshes the installed plugin from the current source tree and verifies its version matches the app before packing.
+
 ## [0.2.22] - 2026-12-28
 
 ### Changed

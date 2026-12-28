@@ -2,8 +2,8 @@
 // (npmRebuild: false), so they fit only the architecture of the Node that ran npm. An app built for
 // another architecture would carry them and not start, so such a build stops here.
 import { Arch } from 'electron-builder'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { patchRuntimeUi } from './patch-runtime-ui.mjs'
 import { preparePrimaryRuntime, runtimeTarget } from './prepare-runtime.mjs'
 
@@ -66,6 +66,40 @@ export function officeRuntimeRequest(context) {
   }
 }
 
+// npm's `file:../66ai-bot` dependency is copied into node_modules at install time and is not
+// refreshed when the plugin source changes locally. Electron-builder packs that stale copy,
+// so the installer can carry an old plugin even though app/package.json has a new version.
+// Sync the source tree into the installed copy on every build and verify the two agree.
+const PLUGIN_SKIP = new Set([
+  'node_modules', 'test', 'dev', 'scripts', 'dist', '.git',
+  '.gitignore', '.gitattributes', '.npmrc', '.oxlintrc.json', 'package-lock.json',
+])
+
+export function syncPluginSource(appDir, sourceDir = resolve(appDir, '..', '66ai-bot')) {
+  const target = join(appDir, 'node_modules', '66ai-bot')
+  const appPkg = join(appDir, 'package.json')
+  const sourcePkg = join(sourceDir, 'package.json')
+  if (!existsSync(sourcePkg) || !existsSync(appPkg)) return false
+  const sourceVersion = JSON.parse(readFileSync(sourcePkg, 'utf8')).version
+  const appVersion = JSON.parse(readFileSync(appPkg, 'utf8')).version
+  if (sourceVersion !== appVersion) {
+    throw new Error(`Plugin version ${sourceVersion} does not match app version ${appVersion}; sync them before packing.`)
+  }
+  cpSync(sourceDir, target, {
+    recursive: true,
+    force: true,
+    filter: (path) => {
+      const rel = relative(sourceDir, path)
+      return rel === '' || !PLUGIN_SKIP.has(rel.split(sep)[0])
+    },
+  })
+  const installedVersion = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')).version
+  if (installedVersion !== appVersion) {
+    throw new Error(`Installed plugin ${installedVersion} still does not match app ${appVersion}.`)
+  }
+  return true
+}
+
 export async function beforePack(context, prepare = preparePrimaryRuntime) {
   // Drop earlier releases' output before this one is staged; keep only context.outDir.
   if (context.outDir) {
@@ -77,7 +111,10 @@ export async function beforePack(context, prepare = preparePrimaryRuntime) {
     for (const arch of archToNames.keys()) targets.push(Arch[arch])
   const problem = archProblem({ target: Arch[context.arch], platform: context.electronPlatformName, targets })
   if (problem !== undefined) throw new Error(problem)
-  // npm install may have restored the upstream bundles; the package ships the patched ones.
+  // Refresh the local `file:` dependency so the asar carries the current plugin source,
+  // then restore the patched upstream bundles the app ships.
+  const appDir = context.packager?.appDir ?? context.packager?.projectDir
+  if (appDir) syncPluginSource(appDir)
   await patchRuntimeUi()
   await prepare(officeRuntimeRequest(context))
 }
