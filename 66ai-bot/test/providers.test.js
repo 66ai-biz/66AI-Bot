@@ -11,7 +11,7 @@ import { checkKey, install, keyRefFor } from '../src/host/providers.js'
 // directory offers catalog providers, and its settings take path writes the way DSH's
 // do, under a revision. Routes come and go with the pi-ai section. The built-in 66ai
 // preset runs only when `preset: true`, so the mechanics tests below keep their shapes.
-function dsh({ keys = {}, readOnly = [], user = {}, base = {}, catalog = { anthropic: ['claude-a', 'claude-b'], moonshotai: ['kimi-k3'] }, preset = false } = {}) {
+function dsh({ keys = {}, readOnly = [], user = {}, base = {}, catalog = { anthropic: ['claude-a', 'claude-b'], moonshotai: ['kimi-k3'] }, preset = false, backend } = {}) {
   const store = { ...keys }
   const writes = []
   const listeners = new Map()
@@ -69,7 +69,9 @@ function dsh({ keys = {}, readOnly = [], user = {}, base = {}, catalog = { anthr
       discoverModels: async (ns, request) => { discovered.push([ns, request]); return [{ id: 'relay-1', name: 'Relay One', contextWindow: 128000, inputModalities: ['text'] }, { id: 'relay-2' }] },
     },
   }
-  const rt = { ctx, state: { bots: {} }, builtinProviders: preset === true }
+  const rt = { ctx, state: { bots: {} }, builtinProviders: preset === true,
+    backendModelSync: preset === true,
+    fetchBackendModels: typeof backend === 'function' ? backend : async () => backend }
   installModels(rt)
   install(rt)
   return { rt, store, writes, listeners, discovered }
@@ -239,17 +241,17 @@ test('the preset 66ai provider lands on a fresh setup, with the shipped key when
     assert.equal(preset.name, '66ai')
     assert.equal(preset.custom, true)
     assert.equal(preset.removable, true)
-    assert.equal(preset.models.length, 7)
-    assert.equal(preset.models[0].ref, 'ai66/z-ai/glm-5.3-flash')
-    // The preset names the model a fresh setup opens on, apart from list order.
-    assert.equal(await rt.defaultModel(), 'ai66/Qwen3.8-27B')
+    assert.equal(preset.models.length, 1)
+    assert.equal(preset.models[0].ref, 'ai66/glm-5.3')
+    // The offline fallback is only a starting point; the backend preset overrides it.
+    assert.equal(await rt.defaultModel(), 'ai66/glm-5.3')
     assert.deepEqual(preset.key, { configured: true, writable: true })
     assert.equal(store.AI66_API_KEY, 'sk-shipped')
     // Every preset model is usable without anyone typing a key.
     assert.deepEqual(await needing(rt), [])
     // A second view does not duplicate or rewire the preset.
     const again = await rt.providersView()
-    assert.equal(row(again, 'ai66').models.length, 7)
+    assert.equal(row(again, 'ai66').models.length, 1)
     assert.deepEqual(await needing(rt), [])
   } finally {
     delete process.env.DSH_HOME
@@ -261,9 +263,9 @@ test('the preset lands keyless when no key ships, and its models honestly ask fo
   const { rt, writes } = dsh({ preset: true })
   const view = await rt.providersView()
   const preset = row(view, 'ai66')
-  assert.equal(preset.models.length, 6)
+  assert.equal(preset.models.length, 1)
   assert.deepEqual(preset.key, { configured: false, writable: true })
-  // Six preset models all ask for the key together.
+  // The offline fallback model asks for the key together with DSH's own keyless route.
   assert.deepEqual([...new Set(await needing(rt))], ['deepseek-official', 'ai66'])
   // The preset write is the only one so far, and it names the key reference.
   assert.equal(writes.length, 1)
@@ -288,4 +290,34 @@ test('a preset provider added keyless earlier gets the shipped key wired in late
     delete process.env.DSH_HOME
     await rm(home, { recursive: true, force: true })
   }
+})
+
+test('the 66ai route mirrors the backend preset models and follows backend edits', async () => {
+  let backend = {
+    models: [{ id: 'glm-5.3', name: 'GLM 5.3' }, { id: 'deepseek-v3', name: 'DeepSeek V3' }],
+    defaultModel: 'glm-5.3',
+  }
+  const { rt } = dsh({ preset: true, keys: { DEEPSEEK_API_KEY: 'k' }, backend: () => Promise.resolve(backend) })
+  const view = await rt.providersView()
+  assert.deepEqual(row(view, 'ai66').models.map(model => model.ref), ['ai66/glm-5.3', 'ai66/deepseek-v3'])
+  assert.equal(await rt.defaultModel(), 'ai66/glm-5.3')
+  assert.deepEqual((await rt.catalog()).filter(entry => entry.provider === 'ai66').map(entry => entry.ref),
+    ['ai66/glm-5.3', 'ai66/deepseek-v3'])
+
+  // An admin changes the backend list: the next poll updates the route, the picker and the default.
+  backend = {
+    models: [{ id: 'gpt-5.6', name: 'GPT 5.6' }, { id: 'Qwen3.8-Flash-Next', name: 'Qwen 3.8 Flash Next' }],
+    defaultModel: 'gpt-5.6',
+  }
+  assert.equal(await rt.syncBackendPreset(), true)
+  const changed = await rt.providersView()
+  assert.deepEqual(row(changed, 'ai66').models.map(model => model.ref), ['ai66/gpt-5.6', 'ai66/Qwen3.8-Flash-Next'])
+  assert.equal(await rt.defaultModel(), 'ai66/gpt-5.6')
+  assert.equal(await rt.syncBackendPreset(), false)
+
+  // A backend outage leaves the last known list intact.
+  backend = undefined
+  assert.equal(await rt.syncBackendPreset(), false)
+  assert.deepEqual(row(await rt.providersView(), 'ai66').models.map(model => model.ref),
+    ['ai66/gpt-5.6', 'ai66/Qwen3.8-Flash-Next'])
 })

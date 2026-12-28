@@ -28,11 +28,41 @@ function redirect(loc) {
   return new Response(null, { status: 302, headers: { Location: loc, 'cache-control': 'no-store' } });
 }
 
+// The model phrase on the page follows the backend's preset list (aibot_models,
+// falling back to relay_models) so an admin edit shows up here without a rebuild.
+const MODEL_BACKEND = 'https://cm.66ai.biz/api/prices_full';
+let modelCache = { at: 0, list: [], phrase: '内置 GLM 5.3 等多款模型' };
+async function modelState() {
+  if (Date.now() - modelCache.at < 60_000) return modelCache;
+  try {
+    const r = await fetch(MODEL_BACKEND + '?t=' + Date.now());
+    const d = await r.json();
+    const list = Array.isArray(d.aibot_model_list) ? d.aibot_model_list
+      : typeof d.aibot_models === 'string' ? d.aibot_models.split(/[,，\\n\\r]+/).filter(Boolean)
+      : [];
+    if (list.length) {
+      const first = String(list[0]);
+      modelCache = {
+        at: Date.now(),
+        list: list.map(String),
+        phrase: list.length > 1 ? \`内置 \${first} 等 \${list.length} 款模型\` : \`内置 \${first} 模型\`,
+      };
+    }
+  } catch { /* offline: keep the last known phrase */ }
+  return modelCache;
+}
+
 export default {
   async fetch(request) {
     const u = new URL(request.url);
     if (u.pathname === '/download') return redirect(DL_PROXY);
     if (u.pathname === '/download-raw') return redirect(DL_RAW);
+    if (u.pathname === '/api/models') {
+      const state = await modelState();
+      return new Response(JSON.stringify({ ok: true, models: state.list, phrase: state.phrase }), {
+        headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-cache' }
+      });
+    }
     const shot = u.pathname.match(/^\\/shots\\/([1-3])\\.jpg$/);
     if (shot) {
       const bytes = Uint8Array.from(atob(SHOTS[Number(shot[1]) - 1]), c => c.charCodeAt(0));
@@ -41,7 +71,8 @@ export default {
       });
     }
     if (u.pathname === '/' || u.pathname === '/index.html') {
-      return new Response(HTML, {
+      const state = await modelState();
+      return new Response(HTML.split('__AIBOT_MODELS__').join(state.phrase), {
         headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-cache', 'x-66ai-site': 'aibot-home' }
       });
     }

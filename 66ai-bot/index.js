@@ -73,6 +73,8 @@ export function createRuntime(ctx, config = {}) {
     dshHome,
     home,
     statePath: join(home, 'state.json'),
+    // The 66ai route mirrors the backend's preset model list on a short poll.
+    backendModelSync: config.backendModelSync ?? true,
     defaults: {
       mainName: config.mainName ?? '66ai',
       mainRole: config.mainRole ?? 'Main Bot',

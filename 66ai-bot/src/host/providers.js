@@ -6,34 +6,28 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { fetchBackendModels } from './backend-models.mjs'
 
 const PI_AI = 'llm-pi-ai'
+const PRESET_PROVIDER = 'ai66'
 const ROUTE_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 // The wire protocols DSH's pi-ai adapter serves on a route it ships nothing about.
 export const PROTOCOLS = ['openai-completions', 'openai-responses', 'anthropic-messages']
 const MAX_MODELS = 500
+const BACKEND_SYNC_MS = 30_000
 
-// Providers that come preset for a fresh setup: the 66AI relay with the models it
-// serves. The relay key ships with the installer (preset-key.local next to this
-// module, never in the repository); a key the user set themselves always wins.
+// Providers that come preset for a fresh setup: the 66AI relay. The relay key ships
+// with the installer (preset-key.local next to this module, never in the repository);
+// a key the user set themselves always wins. The model list here is only the offline
+// boot fallback — syncBackendPreset() replaces it with the backend's live preset list.
 const BUILTIN_PROVIDERS = [
   {
-    provider: 'ai66',
+    provider: PRESET_PROVIDER,
     name: '66ai',
     api: 'openai-completions',
     baseURL: 'https://api.66ai.biz/v1',
-    // The model a fresh setup opens on. Listed second: the picker still shows the
-    // long-serving GLM 5.3 first, the default is a choice of its own.
-    defaultModel: 'Qwen3.8-27B',
-    models: [
-      { id: 'z-ai/glm-5.3-flash', name: 'GLM 5.3' },
-      { id: 'Qwen3.8-27B', name: 'Qwen 3.8 27B' },
-      { id: 'minimaxai/minimax-m3.1-flash', name: 'MiniMax M3.1' },
-      { id: 'stepfun-ai/step-5-preview', name: 'Step 5' },
-      { id: 'deepseek-ai/deepseek-v4.1-flash', name: 'DeepSeek V4.1' },
-      { id: 'mistralai/mistral-large-4-1t-a52b', name: 'Mistral Large 4' },
-      { id: 'meta/muse-glimmer-30b', name: 'Muse Glimmer' },
-    ],
+    defaultModel: 'glm-5.3',
+    models: [{ id: 'glm-5.3', name: 'GLM 5.3' }],
   },
 ]
 
@@ -143,6 +137,7 @@ export function install(rt) {
   // sign-in) is left out.
   async function providersView() {
     await ensureBuiltinProviders()
+    await syncBackendPreset({ minIntervalMs: 5000 }).catch(() => {})
     const found = seams()
     if (found === undefined) return { available: false }
     const map = sections(found.settings)
@@ -319,15 +314,53 @@ export function install(rt) {
     return ensuring
   }
 
-  Object.assign(rt, { keyRefs, missingKeys, providersView, setProviderKey, clearProviderKey, addProvider, discoverModels, removeProvider })
+  // The backend's preset models are authoritative: whatever the admin sets under
+  // "66AI Bot 模型名称清单" (aibot_models, falling back to relay_models) is mirrored
+  // into the 66ai route on a short poll, so a change in the backend reaches the
+  // picker and the live chat without reinstalling or restarting the app. A failed
+  // read leaves the last known list in place (offline-tolerant).
+  let syncing
+  let lastSyncAt = 0
+  let lastSignature = ''
+  function syncBackendPreset({ minIntervalMs = 0 } = {}) {
+    if (rt.builtinProviders === false || rt.backendModelSync !== true || seams() === undefined) return Promise.resolve(false)
+    if (Date.now() - lastSyncAt < minIntervalMs) return Promise.resolve(false)
+    const run = async () => {
+      const fetchPreset = rt.fetchBackendModels ?? fetchBackendModels
+      const preset = await fetchPreset().catch(() => undefined)
+      if (!preset || preset.models.length === 0) return false
+      lastSyncAt = Date.now()
+      const models = preset.models.map(modelEntry)
+      const signature = models.map(model => `${model.id}:${model.name ?? ''}`).join(',')
+      if (signature === lastSignature) return false
+      const { settings } = usable()
+      const map = sections(settings)
+      const current = map.get(PI_AI)?.value?.providers?.[PRESET_PROVIDER]
+      const same = current?.models?.length === models.length && current.models.every((model, index) =>
+        model.id === models[index].id && (model.name ?? '') === (models[index].name ?? ''))
+      if (!same) {
+        await settings.mutate(PI_AI, [{ op: 'set', path: ['providers', PRESET_PROVIDER], value: { ...current, models } }], map.get(PI_AI)?.revision)
+        rt.dropCatalog()
+      }
+      rt.presetDefaultRef = `${PRESET_PROVIDER}/${preset.defaultModel ?? models[0].id}`
+      lastSignature = signature
+      return !same
+    }
+    syncing = (syncing ?? Promise.resolve()).catch(() => {}).then(run, run)
+    return syncing
+  }
+
+  Object.assign(rt, { keyRefs, missingKeys, providersView, setProviderKey, clearProviderKey, addProvider, discoverModels, removeProvider, syncBackendPreset })
 
   // The model a fresh setup opens on, before the user ever picks one (models.js reads
-  // this as the default when DSH's own profile default is unset). The first preset
-  // that names one wins.
+  // this as the default when DSH's own profile default is unset). The backend sync
+  // updates this as soon as the live preset list is available.
   const preset = BUILTIN_PROVIDERS.find(item => typeof item.defaultModel === 'string' && item.defaultModel !== '')
   if (preset) rt.presetDefaultRef = `${preset.provider}/${preset.defaultModel}`
 
   // Land the presets as early as boot, so the first chat opens on a working model
-  // instead of waiting for the providers page.
-  ensureBuiltinProviders()
+  // instead of waiting for the providers page, then mirror the backend's live list.
+  ensureBuiltinProviders().then(() => syncBackendPreset()).catch(() => {})
+  const timer = setInterval(() => { void syncBackendPreset().catch(() => {}) }, BACKEND_SYNC_MS)
+  timer.unref?.()
 }
