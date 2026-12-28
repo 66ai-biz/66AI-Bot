@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.22] - 2026-12-28
+
+### Changed
+
+- The 66ai model catalog is now driven exclusively by the backend's "中转模型管理" table (`relay_models`), including display labels. The built-in offline fallback and any stale local catalog are removed: an empty admin table leaves the model picker empty, and only a failed backend read keeps the last known list. The homepage model phrase follows the same source.
+
 ## [0.2.21] - 2026-12-28
 
 ### Changed

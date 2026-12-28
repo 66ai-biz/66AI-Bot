@@ -1,7 +1,8 @@
 // The backend's preset model list is the single source of truth for the 66ai route.
-// cm.66ai.biz serves the admin's "66AI Bot 模型名称清单" (aibot_models, falling back to
-// relay_models) at /api/prices_full with no-store and CORS *. Older deployments answer
-// /api/fp/ai/models or /api/relay_models. These reads are public and carry no credentials.
+// cm.66ai.biz serves the admin's "中转模型管理" table (relay_models, with labels) at
+// /api/prices_full with no-store and CORS *. An empty table clears the client catalog.
+// Older deployments answer /api/fp/ai/models or /api/relay_models. These reads are
+// public and carry no credentials.
 
 export const BACKEND_BASE = (process.env.CM_BASE_URL ?? 'https://cm.66ai.biz').replace(/\/+$/u, '')
 const TIMEOUT_MS = 8000
@@ -29,14 +30,17 @@ function unique(entries) {
   return entries.filter(entry => !seen.has(entry.id) && seen.add(entry.id)).slice(0, MAX_MODELS)
 }
 
-/** Parse one backend response into `{ models, defaultModel }`, or undefined when it has none. */
+/** Parse one backend response into `{ models, defaultModel }`; `[]` means the admin set no models. */
 export function parseBackendModels(data) {
   if (!data || data.ok === false) return undefined
-  // The new backend's authoritative list: `aibot_model_list` (parsed from aibot_models
-  // or relay_models), with `aibot_models` as the raw comma/newline form for older caches.
-  const aibot = unique(entriesOf(data.aibot_model_list ?? data.aibot_models))
-  if (aibot.length > 0) return { models: aibot, defaultModel: aibot[0].id }
-  // The platform's model picker endpoint carries friendly labels and a chosen default.
+  // The admin's "中转模型管理" table is the single source of truth. `aibot_model_entries`
+  // carries `{id, label}`, while `aibot_model_list` / `aibot_models` are the id-only
+  // forms. An explicitly empty list is authoritative: the client clears its catalog.
+  if (Array.isArray(data.aibot_model_entries) || data.aibot_model_list !== undefined || data.aibot_models !== undefined) {
+    const aibot = unique(entriesOf(data.aibot_model_entries ?? data.aibot_model_list ?? data.aibot_models))
+    return { models: aibot, defaultModel: aibot[0]?.id ?? '' }
+  }
+  // Older deployments: the platform's model picker endpoint carries labels and a default.
   const fp = unique(entriesOf(data.models))
   if (fp.length > 0) {
     const wanted = typeof data.default === 'string' ? data.default.trim() : ''

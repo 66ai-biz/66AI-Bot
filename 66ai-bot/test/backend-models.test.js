@@ -4,16 +4,17 @@ import { fetchBackendModels, parseBackendModels } from '../src/host/backend-mode
 
 const json = body => ({ ok: true, json: async () => body })
 
-test('the backend preset list wins over relay models and sets the default', () => {
+test('the admin relay table wins and keeps its display labels', () => {
   const parsed = parseBackendModels({
     ok: true,
-    aibot_model_list: ['glm-5.3', 'deepseek-v3', 'gpt-5.6'],
-    aibot_models: 'glm-5.3,deepseek-v3,gpt-5.6',
-    relay_models: [{ id: 'stepfun-ai/step-5-preview', label: 'Step 5' }],
+    aibot_model_entries: [{ id: 'deepseek-v3', label: 'DeepSeek V3' }],
+    aibot_model_list: ['deepseek-v3'],
+    aibot_models: 'deepseek-v3',
+    relay_models: [{ id: 'deepseek-v3', label: 'DeepSeek V3' }],
   })
   assert.deepEqual(parsed, {
-    models: [{ id: 'glm-5.3' }, { id: 'deepseek-v3' }, { id: 'gpt-5.6' }],
-    defaultModel: 'glm-5.3',
+    models: [{ id: 'deepseek-v3', name: 'DeepSeek V3' }],
+    defaultModel: 'deepseek-v3',
   })
   assert.deepEqual(parseBackendModels({ ok: true, aibot_models: 'glm-5.3，deepseek-v3\ngpt-5.6' }).models,
     [{ id: 'glm-5.3' }, { id: 'deepseek-v3' }, { id: 'gpt-5.6' }])
@@ -39,10 +40,12 @@ test('the platform picker endpoint keeps its labels and chosen default', () => {
   assert.equal(parseBackendModels({ ok: true, models: [{ id: 'a' }, { id: 'b' }], default: 'gone' }).defaultModel, 'a')
 })
 
-test('empty or failing responses are ignored', () => {
+test('an explicitly empty admin table clears the catalog; failing responses are ignored', () => {
   assert.equal(parseBackendModels(undefined), undefined)
   assert.equal(parseBackendModels({ ok: false, aibot_model_list: ['a'] }), undefined)
-  assert.equal(parseBackendModels({ ok: true, aibot_model_list: [], models: [] }), undefined)
+  assert.deepEqual(parseBackendModels({ ok: true, aibot_model_entries: [], aibot_model_list: [], models: [] }),
+    { models: [], defaultModel: '' })
+  assert.deepEqual(parseBackendModels({ ok: true, aibot_models: '' }), { models: [], defaultModel: '' })
 })
 
 test('fetch tries the newest endpoint first and falls back to older deployments', async () => {
@@ -58,6 +61,17 @@ test('fetch tries the newest endpoint first and falls back to older deployments'
   assert.equal(calls.length, 2)
   assert.ok(calls[0].startsWith('https://example.test/api/prices_full?t='))
   assert.ok(calls[1].startsWith('https://example.test/api/fp/ai/models?t='))
+})
+
+test('an empty /api/prices_full does not fall back to older endpoints', async () => {
+  const calls = []
+  const fetchImpl = async (url) => {
+    calls.push(url)
+    if (url.includes('/api/prices_full')) return json({ ok: true, aibot_model_entries: [], aibot_model_list: [] })
+    return json({ ok: true, models: [{ id: 'stale' }] })
+  }
+  assert.deepEqual(await fetchBackendModels({ base: 'https://example.test', fetchImpl }), { models: [], defaultModel: '' })
+  assert.equal(calls.length, 1)
 })
 
 test('a total backend outage returns undefined without throwing', async () => {

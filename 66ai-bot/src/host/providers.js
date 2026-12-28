@@ -18,20 +18,15 @@ const BACKEND_SYNC_MS = 30_000
 
 // Providers that come preset for a fresh setup: the 66AI relay. The relay key ships
 // with the installer (preset-key.local next to this module, never in the repository);
-// a key the user set themselves always wins. The model list here is only the offline
-// boot fallback — syncBackendPreset() replaces it with the backend's live preset list.
+// a key the user set themselves always wins. The model catalog starts empty and is
+// filled solely by syncBackendPreset() from the backend's "中转模型管理" table.
 const BUILTIN_PROVIDERS = [
   {
     provider: PRESET_PROVIDER,
     name: '66ai',
     api: 'openai-completions',
     baseURL: 'https://api.66ai.biz/v1',
-    defaultModel: 'glm-5.3',
-    models: [
-      { id: 'glm-5.3', name: 'GLM 5.3' },
-      { id: 'deepseek-v3', name: 'DeepSeek V3' },
-      { id: 'gpt-5.6', name: 'GPT 5.6' },
-    ],
+    models: [],
   },
 ]
 
@@ -319,23 +314,23 @@ export function install(rt) {
   }
 
   // The backend's preset models are authoritative: whatever the admin sets under
-  // "66AI Bot 模型名称清单" (aibot_models, falling back to relay_models) is mirrored
-  // into the 66ai route on a short poll, so a change in the backend reaches the
-  // picker and the live chat without reinstalling or restarting the app. A failed
-  // read leaves the last known list in place (offline-tolerant).
+  // "中转模型管理" (relay_models) is mirrored into the 66ai route on a short poll,
+  // so a change in the backend reaches the picker and the live chat without
+  // reinstalling or restarting the app. An empty admin table clears the catalog;
+  // only a failed read leaves the last known list in place (offline-tolerant).
   let syncing
   let lastSyncAt = 0
-  let lastSignature = ''
+  let lastSignature = null
   function syncBackendPreset({ minIntervalMs = 0 } = {}) {
     if (rt.builtinProviders === false || rt.backendModelSync !== true || seams() === undefined) return Promise.resolve(false)
     if (Date.now() - lastSyncAt < minIntervalMs) return Promise.resolve(false)
     const run = async () => {
       const fetchPreset = rt.fetchBackendModels ?? fetchBackendModels
       const preset = await fetchPreset().catch(() => undefined)
-      if (!preset || preset.models.length === 0) return false
+      if (!preset) return false
       lastSyncAt = Date.now()
       const models = preset.models.map(modelEntry)
-      const signature = models.map(model => `${model.id}:${model.name ?? ''}`).join(',')
+      const signature = `sync:${models.map(model => `${model.id}:${model.name ?? ''}`).join(',')}`
       if (signature === lastSignature) return false
       const { settings } = usable()
       const map = sections(settings)
@@ -346,7 +341,7 @@ export function install(rt) {
         await settings.mutate(PI_AI, [{ op: 'set', path: ['providers', PRESET_PROVIDER], value: { ...current, models } }], map.get(PI_AI)?.revision)
         rt.dropCatalog()
       }
-      rt.presetDefaultRef = `${PRESET_PROVIDER}/${preset.defaultModel ?? models[0].id}`
+      rt.presetDefaultRef = preset.defaultModel ? `${PRESET_PROVIDER}/${preset.defaultModel}` : ''
       lastSignature = signature
       return !same
     }
@@ -356,14 +351,8 @@ export function install(rt) {
 
   Object.assign(rt, { keyRefs, missingKeys, providersView, setProviderKey, clearProviderKey, addProvider, discoverModels, removeProvider, syncBackendPreset })
 
-  // The model a fresh setup opens on, before the user ever picks one (models.js reads
-  // this as the default when DSH's own profile default is unset). The backend sync
-  // updates this as soon as the live preset list is available.
-  const preset = BUILTIN_PROVIDERS.find(item => typeof item.defaultModel === 'string' && item.defaultModel !== '')
-  if (preset) rt.presetDefaultRef = `${preset.provider}/${preset.defaultModel}`
-
-  // Land the presets as early as boot, so the first chat opens on a working model
-  // instead of waiting for the providers page, then mirror the backend's live list.
+  // Land the presets as early as boot, then mirror the backend's live list. There is no
+  // built-in model default: the admin's table decides both the catalog and the default.
   ensureBuiltinProviders().then(() => syncBackendPreset()).catch(() => {})
   const timer = setInterval(() => { void syncBackendPreset().catch(() => {}) }, BACKEND_SYNC_MS)
   timer.unref?.()

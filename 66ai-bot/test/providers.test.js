@@ -35,7 +35,8 @@ function dsh({ keys = {}, readOnly = [], user = {}, base = {}, catalog = { anthr
           else delete parent[op.path.at(-1)]
         }
         for (const [id, profile] of Object.entries(next.providers ?? {})) {
-          if (!(id in catalog) && !(profile.models?.length > 0)) throw new Error(`llm-pi-ai: provider "${id}" resolves no models`)
+          // The synced built-in 66ai route legitimately has an empty catalog when the admin set no models.
+          if (!(id in catalog) && !(profile.models?.length > 0) && !(preset && id === 'ai66')) throw new Error(`llm-pi-ai: provider "${id}" resolves no models`)
         }
         writes.push([ns, ops])
         pi = { ...pi, user: next }
@@ -235,14 +236,15 @@ test('the preset 66ai provider lands on a fresh setup, with the shipped key when
   process.env.DSH_HOME = home
   try {
     writeFileSync(join(home, 'preset-key.local'), `${JSON.stringify({ key: 'sk-shipped' })}\n`)
-    const { rt, store } = dsh({ preset: true, keys: { DEEPSEEK_API_KEY: 'k' } })
+    const backend = { models: [{ id: 'glm-5.3' }, { id: 'deepseek-v3' }, { id: 'gpt-5.6' }], defaultModel: 'glm-5.3' }
+    const { rt, store } = dsh({ preset: true, keys: { DEEPSEEK_API_KEY: 'k' }, backend })
     const view = await rt.providersView()
     const preset = row(view, 'ai66')
     assert.equal(preset.name, '66ai')
     assert.equal(preset.custom, true)
     assert.equal(preset.removable, true)
     assert.deepEqual(preset.models.map(model => model.ref), ['ai66/glm-5.3', 'ai66/deepseek-v3', 'ai66/gpt-5.6'])
-    // The offline fallback is only a starting point; the backend preset overrides it.
+    // The backend's admin table is the only source of the catalog and the default.
     assert.equal(await rt.defaultModel(), 'ai66/glm-5.3')
     assert.deepEqual(preset.key, { configured: true, writable: true })
     assert.equal(store.AI66_API_KEY, 'sk-shipped')
@@ -262,10 +264,10 @@ test('the preset lands keyless when no key ships, and its models honestly ask fo
   const { rt, writes } = dsh({ preset: true })
   const view = await rt.providersView()
   const preset = row(view, 'ai66')
-  assert.equal(preset.models.length, 3)
+  assert.deepEqual(preset.models, [])
   assert.deepEqual(preset.key, { configured: false, writable: true })
-  // The offline fallback model asks for the key together with DSH's own keyless route.
-  assert.deepEqual([...new Set(await needing(rt))], ['deepseek-official', 'ai66'])
+  // With no backend preset, the catalog stays empty; only DSH's own keyless route asks for a key.
+  assert.deepEqual([...new Set(await needing(rt))], ['deepseek-official'])
   // The preset write is the only one so far, and it names the key reference.
   assert.equal(writes.length, 1)
   assert.equal(writes[0][1][0].value.apiKeyEnv, 'AI66_API_KEY')
@@ -319,4 +321,30 @@ test('the 66ai route mirrors the backend preset models and follows backend edits
   assert.equal(await rt.syncBackendPreset(), false)
   assert.deepEqual(row(await rt.providersView(), 'ai66').models.map(model => model.ref),
     ['ai66/gpt-5.6', 'ai66/Qwen3.8-Flash-Next'])
+})
+
+test('an empty admin table clears stale models and the catalog starts with no built-in models', async () => {
+  let backend = undefined
+  const { rt } = dsh({ preset: true, keys: { DEEPSEEK_API_KEY: 'k' }, backend: () => Promise.resolve(backend) })
+  assert.deepEqual(row(await rt.providersView(), 'ai66').models, [])
+  assert.equal(await rt.defaultModel(), undefined)
+
+  backend = { models: [{ id: 'deepseek-v3', name: 'DeepSeek V3' }], defaultModel: 'deepseek-v3' }
+  assert.equal(await rt.syncBackendPreset(), true)
+  assert.deepEqual(row(await rt.providersView(), 'ai66').models.map(model => model.ref), ['ai66/deepseek-v3'])
+  assert.equal(await rt.defaultModel(), 'ai66/deepseek-v3')
+
+  // Admin removes every model: the client clears its catalog instead of keeping stale ones.
+  backend = { models: [], defaultModel: '' }
+  assert.equal(await rt.syncBackendPreset(), true)
+  assert.deepEqual(row(await rt.providersView(), 'ai66').models, [])
+  assert.equal(await rt.defaultModel(), undefined)
+  assert.equal(await rt.syncBackendPreset(), false)
+
+  // Only a failed read keeps the last known list.
+  backend = { models: [{ id: 'deepseek-v3', name: 'DeepSeek V3' }], defaultModel: 'deepseek-v3' }
+  assert.equal(await rt.syncBackendPreset(), true)
+  backend = undefined
+  assert.equal(await rt.syncBackendPreset(), false)
+  assert.deepEqual(row(await rt.providersView(), 'ai66').models.map(model => model.ref), ['ai66/deepseek-v3'])
 })

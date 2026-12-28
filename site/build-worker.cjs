@@ -12,8 +12,8 @@ fs.writeFileSync('index.html', h);
 console.log('links replaced:', n);
 
 const html = fs.readFileSync('index.html', 'utf8');
-const DL_PROXY = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.21/66ai-bot-0.2.21-win-x64.exe';
-const DL_RAW = 'https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.21/66ai-bot-0.2.21-win-x64.exe';
+const DL_PROXY = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.22/66ai-bot-0.2.22-win-x64.exe';
+const DL_RAW = 'https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.22/66ai-bot-0.2.22-win-x64.exe';
 
 // Homepage screenshots: base64-embedded JPEGs served at /shots/N.jpg.
 const SHOTS = [1, 2, 3].map(i => fs.readFileSync(`shots/shot-${i}.jpg`).toString('base64'));
@@ -28,26 +28,26 @@ function redirect(loc) {
   return new Response(null, { status: 302, headers: { Location: loc, 'cache-control': 'no-store' } });
 }
 
-// The model phrase on the page follows the backend's preset list (aibot_models,
-// falling back to relay_models) so an admin edit shows up here without a rebuild.
+// The model phrase on the page follows the backend's "中转模型管理" table so an
+// admin edit shows up here without a rebuild; an empty table leaves the phrase blank.
 const MODEL_BACKEND = 'https://cm.66ai.biz/api/prices_full';
-let modelCache = { at: 0, list: [], phrase: '内置 GLM 5.3 等多款模型' };
+let modelCache = { at: 0, list: [], phrase: '' };
 async function modelState() {
   if (Date.now() - modelCache.at < 60_000) return modelCache;
   try {
     const r = await fetch(MODEL_BACKEND + '?t=' + Date.now());
     const d = await r.json();
+    if (!d || d.ok === false) return modelCache;
     const list = Array.isArray(d.aibot_model_list) ? d.aibot_model_list
       : typeof d.aibot_models === 'string' ? d.aibot_models.split(/[,，\\n\\r]+/).filter(Boolean)
-      : [];
-    if (list.length) {
-      const first = String(list[0]);
-      modelCache = {
-        at: Date.now(),
-        list: list.map(String),
-        phrase: list.length > 1 ? \`内置 \${first} 等 \${list.length} 款模型\` : \`内置 \${first} 模型\`,
-      };
-    }
+      : null;
+    if (list === null) return modelCache;
+    const first = list.length ? String(list[0]) : '';
+    modelCache = {
+      at: Date.now(),
+      list: list.map(String),
+      phrase: list.length ? (list.length > 1 ? \`内置 \${first} 等 \${list.length} 款模型\` : \`内置 \${first} 模型\`) : '',
+    };
   } catch { /* offline: keep the last known phrase */ }
   return modelCache;
 }
@@ -72,7 +72,9 @@ export default {
     }
     if (u.pathname === '/' || u.pathname === '/index.html') {
       const state = await modelState();
-      return new Response(HTML.split('__AIBOT_MODELS__').join(state.phrase), {
+      let page = HTML.split('__AIBOT_MODELS__').join(state.phrase);
+      if (state.phrase === '') page = page.replace('均（Key 云端自动下发）', '（Key 云端自动下发）');
+      return new Response(page, {
         headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-cache', 'x-66ai-site': 'aibot-home' }
       });
     }
