@@ -12,6 +12,10 @@ on:
         description: 'Release tag to attach the zips to (e.g. v0.2.5). Empty = artifacts only.'
         required: false
         default: ''
+      arch:
+        description: 'Which arch to build: both, arm64, or x64.'
+        required: false
+        default: 'both'
 
 permissions:
   contents: write
@@ -23,13 +27,14 @@ concurrency:
 jobs:
   app-macos:
     name: Desktop app zip (macOS ${{ matrix.arch }})
+    if: inputs.arch == 'both' || inputs.arch == matrix.arch
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { arch: arm64, runner: macos-latest }
+          - { arch: arm64, runner: macos-15 }
           - { arch: x64, runner: macos-26-intel }
     defaults:
       run:
