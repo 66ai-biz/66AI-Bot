@@ -27,15 +27,12 @@ concurrency:
 jobs:
   app-macos:
     name: Desktop app zip (macOS ${{ matrix.arch }})
-    if: inputs.arch == 'both' || inputs.arch == matrix.arch
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: arm64, runner: macos-15 }
-          - { arch: x64, runner: macos-26-intel }
+        include: ${{ fromJSON(inputs.arch == 'arm64' && '[{"arch":"arm64","runner":"macos-15"}]' || inputs.arch == 'x64' && '[{"arch":"x64","runner":"macos-26-intel"}]' || '[{"arch":"arm64","runner":"macos-15"},{"arch":"x64","runner":"macos-26-intel"}]') }}
     defaults:
       run:
         shell: bash
