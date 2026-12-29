@@ -24,32 +24,67 @@ const DL_PROXY = ${JSON.stringify(DL_PROXY)};
 const DL_RAW = ${JSON.stringify(DL_RAW)};
 const SHOTS = ${JSON.stringify(SHOTS)};
 
-function redirect(loc) {
-  return new Response(null, { status: 302, headers: { Location: loc, 'cache-control': 'no-store' } });
-}
-
-// The model phrase on the page follows the backend's "中转模型管理" table so an
-// admin edit shows up here without a rebuild; an empty table leaves the phrase blank.
-const MODEL_BACKEND = 'https://cm.66ai.biz/api/prices_full';
-let modelCache = { at: 0, list: [], phrase: '' };
-async function modelState() {
-  if (Date.now() - modelCache.at < 60_000) return modelCache;
+// Prices and the model phrase both follow cm.66ai.biz: admin "订阅套餐定价" and
+// "中转模型管理" edits show up here automatically without a rebuild.
+const BACKEND = 'https://cm.66ai.biz/api/prices_full';
+const FALLBACK_PRICES = ${JSON.stringify({
+  sub_text: 38, sub_analysis: 68, sub_leadflow: 88, sub_ctrol: 88, sub_gimp: 88,
+  sub_bundle: 68, sub_aibot_lite: 98, sub_aibot: 138, sub_aibot_max: 198,
+})};
+let cache = { at: 0, list: [], phrase: '', prices: FALLBACK_PRICES };
+async function backendState() {
+  if (Date.now() - cache.at < 60_000) return cache;
   try {
-    const r = await fetch(MODEL_BACKEND + '?t=' + Date.now());
+    const r = await fetch(BACKEND + '?t=' + Date.now());
     const d = await r.json();
-    if (!d || d.ok === false) return modelCache;
+    if (!d || d.ok === false) return cache;
     const list = Array.isArray(d.aibot_model_list) ? d.aibot_model_list
       : typeof d.aibot_models === 'string' ? d.aibot_models.split(/[,，\\n\\r]+/).filter(Boolean)
       : null;
-    if (list === null) return modelCache;
-    const first = list.length ? String(list[0]) : '';
-    modelCache = {
+    const prices = (d.sub_prices && typeof d.sub_prices === 'object')
+      ? Object.fromEntries(Object.entries(d.sub_prices)
+          .filter(([, v]) => Number.isFinite(Number(v)) && Number(v) > 0)
+          .map(([k, v]) => [k, Number(v)]))
+      : null;
+    cache = {
       at: Date.now(),
-      list: list.map(String),
-      phrase: list.length ? (list.length > 1 ? \`内置 \${first} 等 \${list.length} 款模型\` : \`内置 \${first} 模型\`) : '',
+      list: list === null ? cache.list : list.map(String),
+      phrase: list === null ? cache.phrase
+        : list.length ? (list.length > 1 ? '内置 ' + String(list[0]) + ' 等 ' + list.length + ' 款模型' : '内置 ' + String(list[0]) + ' 模型') : '',
+      prices: prices || cache.prices,
     };
-  } catch { /* offline: keep the last known phrase */ }
-  return modelCache;
+  } catch { /* offline: keep the last known state */ }
+  return cache;
+}
+
+function renderPage(state) {
+  const p = state.prices;
+  const num = (k, fallback) => {
+    const v = Number(p[k]);
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  };
+  const lite = num('sub_aibot_lite', 98);
+  const aibot = num('sub_aibot', 138);
+  const pro = num('sub_aibot_max', 198);
+  const bundle = num('sub_bundle', 98);
+  const sum = ['sub_text', 'sub_analysis', 'sub_leadflow', 'sub_ctrol', 'sub_gimp']
+    .reduce((s, k) => s + num(k, 0), 0);
+  const save = Math.max(0, sum - bundle);
+  const min = Math.min(lite, aibot, pro);
+  let page = HTML.split('__PRICE_LITE__').join(String(lite))
+    .split('__PRICE_AIBOT__').join(String(aibot))
+    .split('__PRICE_PRO__').join(String(pro))
+    .split('__PRICE_BUNDLE__').join(String(bundle))
+    .split('__PRICE_MIN__').join(String(min))
+    .split('__PRICE_BUNDLE_SUM__').join(String(sum))
+    .split('__PRICE_BUNDLE_SAVE__').join(String(save))
+    .split('__AIBOT_MODELS__').join(state.phrase);
+  if (state.phrase === '') page = page.replace('均（Key 云端自动下发）', '（Key 云端自动下发）');
+  return page;
+}
+
+function redirect(loc) {
+  return new Response(null, { status: 302, headers: { Location: loc, 'cache-control': 'no-store' } });
 }
 
 export default {
@@ -58,8 +93,14 @@ export default {
     if (u.pathname === '/download') return redirect(DL_PROXY);
     if (u.pathname === '/download-raw') return redirect(DL_RAW);
     if (u.pathname === '/api/models') {
-      const state = await modelState();
+      const state = await backendState();
       return new Response(JSON.stringify({ ok: true, models: state.list, phrase: state.phrase }), {
+        headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-cache' }
+      });
+    }
+    if (u.pathname === '/api/prices') {
+      const state = await backendState();
+      return new Response(JSON.stringify({ ok: true, sub_prices: state.prices, phrase: state.phrase }), {
         headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-cache' }
       });
     }
@@ -71,10 +112,8 @@ export default {
       });
     }
     if (u.pathname === '/' || u.pathname === '/index.html') {
-      const state = await modelState();
-      let page = HTML.split('__AIBOT_MODELS__').join(state.phrase);
-      if (state.phrase === '') page = page.replace('均（Key 云端自动下发）', '（Key 云端自动下发）');
-      return new Response(page, {
+      const state = await backendState();
+      return new Response(renderPage(state), {
         headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-cache', 'x-66ai-site': 'aibot-home' }
       });
     }
