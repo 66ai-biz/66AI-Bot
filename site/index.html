@@ -137,6 +137,10 @@
   .dl-card .v{font-size:13px;color:var(--sub);margin-bottom:22px}
   .dl-card .btn{width:100%;justify-content:center}
   .soon{display:inline-block;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--sub);border-radius:12px;padding:14px 26px;font-weight:700;font-size:15px}
+  .dl-progress{margin-top:16px;text-align:left}
+  .dl-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .dl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563EB,#60A5FA);transition:width .3s}
+  .dl-stat{margin-top:8px;font-size:12px;color:var(--sub)}
   .dl-steps{max-width:640px;margin:36px auto 0;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:22px 28px}
   .dl-steps ol{margin-left:18px;font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:7px}
   .dl-steps b{color:#C9D8F2}
@@ -380,14 +384,14 @@
     <div class="sec-head">
       <div class="eyebrow">Download</div>
       <h2>下载 66AI Bot</h2>
-      <p>下载 → 安装 → 登录 66AI 账号，三步开始使用</p>
+      <p>下载 → 安装 → 登录 66AI 账号，三步开始使用 · 自动 8 线程加速下载</p>
     </div>
     <div class="dl-box">
       <div class="dl-card">
         <div class="os">🪟</div>
         <h3>Windows 版</h3>
         <div class="v">v0.2.23 · 278 MB · Windows 10/11 (x64)</div>
-        <a class="btn btn-primary" href="https://aibot.66ai.biz/download">
+        <a class="btn btn-primary" href="https://aibot.66ai.biz/download" data-multi="win">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           下载 Windows 安装包
         </a>
@@ -397,11 +401,11 @@
         <h3>macOS 版</h3>
         <div class="v">v0.2.23 · Apple Silicon (343 MB) / Intel (355 MB) · macOS 12+</div>
         <div style="display:flex;flex-direction:column;gap:10px">
-          <a class="btn btn-primary" href="https://aibot.66ai.biz/download-mac-arm64">
+          <a class="btn btn-primary" href="https://aibot.66ai.biz/download-mac-arm64" data-multi="mac-arm64">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             下载 Apple 芯片版 (M 系列)
           </a>
-          <a class="btn btn-ghost" href="https://aibot.66ai.biz/download-mac-x64">下载 Intel 芯片版</a>
+          <a class="btn btn-ghost" href="https://aibot.66ai.biz/download-mac-x64" data-multi="mac-x64">下载 Intel 芯片版</a>
         </div>
       </div>
     </div>
@@ -468,5 +472,92 @@
   </div>
 </footer>
 
+<script>
+(() => {
+  const THREADS = 8, CHUNK = 4 * 1024 * 1024;
+  let active = false;
+  const mb = n => (n / 1048576).toFixed(1) + ' MB';
+  document.querySelectorAll('[data-multi]').forEach(a => {
+    const card = a.closest('.dl-card') || a.parentElement;
+    const box = document.createElement('div');
+    box.className = 'dl-progress';
+    box.hidden = true;
+    box.innerHTML = '<div class="dl-bar"><i></i></div><div class="dl-stat"></div>';
+    card.appendChild(box);
+    a.addEventListener('click', ev => {
+      if (active) { ev.preventDefault(); return; }
+      ev.preventDefault();
+      start(a, box);
+    });
+  });
+  async function start(a, box) {
+    const p = a.dataset.multi;
+    const bar = box.querySelector('i'), stat = box.querySelector('.dl-stat');
+    const set = (pct, txt) => { bar.style.width = pct + '%'; stat.textContent = txt; };
+    const fallback = () => { location.href = a.href; };
+    box.hidden = false;
+    set(0, '正在获取下载信息…');
+    let info;
+    try {
+      const r = await fetch('/api/download-info?p=' + encodeURIComponent(p), { cache: 'no-store' });
+      if (!r.ok) throw new Error('info');
+      info = await r.json();
+    } catch { fallback(); return; }
+    const size = info.size, url = info.url, file = info.file;
+    const ranges = [];
+    for (let s = 0; s < size; s += CHUNK) ranges.push([s, Math.min(s + CHUNK - 1, size - 1)]);
+    const parts = new Array(ranges.length);
+    let done = 0, failed = false, cursor = 0, t0 = Date.now();
+    active = true;
+    a.style.pointerEvents = 'none';
+    const timer = setInterval(() => {
+      const sec = (Date.now() - t0) / 1000;
+      const speed = sec > 0 ? (done / sec / 1048576).toFixed(1) : '0.0';
+      set(Math.round(done / size * 100), `多线程下载中 · ${THREADS} 线程 · ${mb(done)} / ${mb(size)} · ${speed} MB/s`);
+    }, 400);
+    async function loop() {
+      while (cursor < ranges.length && !failed) {
+        const i = cursor++;
+        const [s, e] = ranges[i];
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const resp = await fetch(url, { headers: { Range: `bytes=${s}-${e}` }, cache: 'no-store' });
+            if (resp.status !== 206 && !resp.ok) throw new Error('status ' + resp.status);
+            const buf = await resp.arrayBuffer();
+            if (buf.byteLength !== e - s + 1) throw new Error('short');
+            parts[i] = new Uint8Array(buf);
+            done += buf.byteLength;
+            return;
+          } catch {
+            if (attempt === 2) { failed = true; return; }
+            await new Promise(r => setTimeout(r, 300 * (attempt + 1)));
+          }
+        }
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: Math.min(THREADS, ranges.length) }, loop));
+      clearInterval(timer);
+      active = false;
+      a.style.pointerEvents = '';
+      if (failed) { box.hidden = true; fallback(); return; }
+      set(100, '下载完成，正在保存…');
+      const blob = new Blob(parts, { type: 'application/octet-stream' });
+      const u = URL.createObjectURL(blob);
+      const sa = document.createElement('a');
+      sa.href = u; sa.download = file;
+      document.body.appendChild(sa); sa.click(); sa.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      set(100, `已保存 ${file}（${THREADS} 线程加速）`);
+    } catch {
+      clearInterval(timer);
+      active = false;
+      a.style.pointerEvents = '';
+      box.hidden = true;
+      fallback();
+    }
+  }
+})();
+</script>
 </body>
 </html>
