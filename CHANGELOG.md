@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.24] - 2026-12-30
+
+### Added
+
+- Bundled all eleven cm.66ai.biz skills (剪映自动剪辑、66AI 获客、TikTok 运营、直播同传、代码视频、视频复刻工作室、GIMP 图像工作室、服装展示视频、PPT 精修引擎、PDF 全能工具箱、电脑操作助手) as built-in skills, with their scripts, references and templates shipped beside the app. Every Bot can invoke them without manual installation.
+
 ## [0.2.23] - 2026-12-28
 
 ### Fixed
