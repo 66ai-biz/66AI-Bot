@@ -18,8 +18,8 @@ const DL_MAC_ARM64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/
 const DL_MAC_X64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-mac-x64.zip';
 const DOWNLOADS = {
   win:         { url: DL_PROXY,     file: '66ai-bot-0.2.24-win-x64.exe',   size: 331569731 },
-  'mac-arm64': { url: DL_MAC_ARM64, file: '66ai-bot-0.2.24-mac-arm64.zip', size: 359477986 },
-  'mac-x64':   { url: DL_MAC_X64,   file: '66ai-bot-0.2.24-mac-x64.zip',   size: 372324945 },
+  'mac-arm64': { url: DL_MAC_ARM64, file: '66ai-bot-0.2.24-mac-arm64.zip', size: 395867459 },
+  'mac-x64':   { url: DL_MAC_X64,   file: '66ai-bot-0.2.24-mac-x64.zip',   size: 408714223 },
 };
 
 // Homepage screenshots: base64-embedded JPEGs served at /shots/N.jpg.
