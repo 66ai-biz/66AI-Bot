@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时直播同传 · 主播控制台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div>
+          <h1>实时直播同传</h1>
+          <div class="sub">主播控制台</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge" id="statusBadge">
+          <span class="dot"></span><span>未连接</span>
+        </span>
+        <span class="badge">在线观众 <b id="viewerCount">0</b></span>
+      </div>
+    </header>
+
+    <!-- 控制区 -->
+    <div class="card">
+      <div class="controls">
+        <div class="field">
+          <label>观众听到的语言（译文目标语言）</label>
+          <select id="targetLang"></select>
+        </div>
+        <div class="field">
+          <label>译文人声（观众听到的音色）</label>
+          <select id="voiceHost"></select>
+        </div>
+        <div class="field">
+          <label>音频输入源（麦克风 / 虚拟声卡）</label>
+          <select id="inputSel"></select>
+        </div>
+        <div class="field">
+          <label>控制</label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-start" id="btnStart">开始直播同传</button>
+            <button class="btn btn-stop" id="btnStop" disabled>停止</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>对方 / 直播流听到的声音</label>
+          <div class="switch-row">
+            <label class="switch"><input type="checkbox" id="swMyTrans" checked /><span class="slider"></span><span class="sw-label">翻译声音（外语译文）</span></label>
+            <label class="switch"><input type="checkbox" id="swMyRaw" /><span class="slider"></span><span class="sw-label">我的原声（中文）</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label>你听到的声音</label>
+          <div class="switch-row">
+            <label class="switch"><input type="checkbox" id="swGuestZh" checked /><span class="slider"></span><span class="sw-label">对方中文（对方说话的中文翻译）</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label>译文音量（对方听到）<b style="color:#e8890c;">＊关闭后 OBS 也采集不到译文, 直播需保留开启</b></label>
+          <input type="range" id="volHost" min="0" max="1" step="0.05" value="1" style="min-width:120px;" />
+        </div>
+        <div class="field">
+          <label>对方音量（你听到的中文翻译）</label>
+          <input type="range" id="volGuest" min="0" max="1" step="0.05" value="1" style="min-width:120px;" />
+        </div>
+        <div class="field meter">
+          <label>麦克风电平</label>
+          <div class="meter-track"><div class="meter-bar" id="meterBar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 字幕区 -->
+    <div class="panels">
+      <div class="panel" id="panelMy">
+        <div class="panel-head">
+          <span>我 → 观众（说中文，实时译成目标语言）</span>
+          <span class="live-dot"></span>
+        </div>
+        <div class="subs"></div>
+      </div>
+      <div class="panel" id="panelGuest">
+        <div class="panel-head">
+          <span>对方 → 我（说外语，实时译成中文）</span>
+          <span class="live-dot"></span>
+        </div>
+        <div class="subs"></div>
+      </div>
+    </div>
+
+    <!-- 提示 -->
+    <div class="card">
+      <h2>使用提示</h2>
+      <div class="hint">
+        <b>① 声音出口：</b>译文语音直接从本浏览器播放。建议戴耳机（避免回声串麦），开麦说中文即可。
+        <b>② 接入直播：</b>在 OBS 中添加「应用程序音频采集」（来源→应用程序音频采集→选择本浏览器），
+        即可把译文语音混入直播流；直播里的外国观众听到的就是你设置的目标语言。
+        <b>③ 对方参与：</b>让对方用手机或电脑打开观众端页面，说话会实时翻成中文回给你。
+        <b>④ 打断：</b>你随时开口即可打断当前译文输出（barge-in）。
+      </div>
+      <div class="viewer-url-row">
+        <span class="hint">观众端链接：</span>
+        <code id="viewerUrl">加载中…</code>
+        <button class="copy-btn" id="btnCopyUrl">复制</button>
+      </div>
+    </div>
+
+    <footer>实时同传 · 音频 16kHz↑ / 24kHz↓ · 建议使用 Chrome / Edge</footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+  <script src="/static/host.js"></script>
+</body>
+</html>

@@ -40,6 +40,8 @@ if (!existsSync(executable)) {
     join('primary-runtime', 'dependencies', 'python', ...(windows ? ['python.exe'] : ['bin', 'python3'])),
     join('primary-runtime', 'dependencies', 'node', 'bin', windows ? 'node.exe' : 'node'),
     join('office-skills', 'office', 'SKILL.md'),
+    ...['codevideo', 'compdf', 'computeruse', 'fashionvideo', 'handsondeck', 'jianying', 'leadflow', 'photo', 'replica', 'tiktok', 'translate']
+      .map(name => join('cm-skills', name, 'SKILL.md')),
     join('app.asar.unpacked', 'node_modules', '@deepseek-ai', 'libreoffice-kit', 'lib', 'cli.js'),
     join('app.asar.unpacked', 'node_modules', '66ai-bot', 'office.js'),
   ]

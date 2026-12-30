@@ -1,0 +1,21 @@
+{
+  "name": "video-replica-studio-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion replica skeleton for video-replica-studio. One <Sequence> per reference shot; tune visuals in src/params.ts.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Replica out/replica.mp4 --codec h264",
+    "still": "remotion still"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "typescript": "^5.5.4"
+  }
+}

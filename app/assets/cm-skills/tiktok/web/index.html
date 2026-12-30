@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Mastery 全能运营控制台</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#16181d; --muted:#6b7280; --border:#e6e8ec;
+  --accent:#fe2c55; --teal:#22c9c4; --blue:#3b82f6; --green:#10b981; --yellow:#f59e0b; --red:#ef4444; --purple:#8b5cf6;
+  --sidebar-w:252px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+a{color:inherit;text-decoration:none}
+/* ---------- 侧栏 ---------- */
+.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--border);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:20px 18px 14px;border-bottom:1px solid var(--border)}
+.brand .logo{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand .logo em{color:var(--accent);font-style:normal}
+.brand small{color:var(--muted);font-size:11.5px;display:block;margin-top:3px}
+.nav{overflow-y:auto;padding:10px 10px 16px;flex:1}
+.nav .group{font-size:11px;color:#9ca3af;padding:14px 10px 6px;letter-spacing:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:13.5px;color:#374151;margin-bottom:2px;border:1px solid transparent}
+.nav a:hover{background:#f3f4f6}
+.nav a.active{background:#fff0f3;color:var(--accent);border-color:#ffdbe3;font-weight:600}
+.nav a .ico{width:20px;text-align:center;flex-shrink:0}
+.side-foot{padding:14px 18px;border-top:1px solid var(--border);font-size:11px;color:#9ca3af;line-height:1.8}
+/* ---------- 顶栏 ---------- */
+.main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,247,249,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;gap:14px}
+.crumbs{font-size:13px;color:var(--muted)}
+.crumbs b{color:var(--ink)}
+.search{margin-left:auto;position:relative}
+.search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;font-size:13px}
+.search input{width:240px;padding:8px 12px 8px 32px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:#fff;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(254,44,85,.08)}
+.container{max-width:1010px;margin:0 auto;padding:26px 28px 90px}
+/* ---------- 首页 Hero ---------- */
+.hero{background:#101014;border-radius:20px;padding:36px 34px;color:#fff;position:relative;overflow:hidden;margin-bottom:24px}
+.hero::before{content:"";position:absolute;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,rgba(34,201,196,.22),transparent 65%);top:-170px;right:-70px}
+.hero::after{content:"";position:absolute;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,rgba(254,44,85,.28),transparent 65%);bottom:-190px;left:-90px}
+.hero>*{position:relative;z-index:1}
+.hero .kick{font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.55);margin-bottom:10px}
+.hero h1{font-size:29px;font-weight:800}
+.formula{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 14px}
+.formula .fx{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:10px 18px;border-radius:12px;font-weight:700;font-size:16px}
+.formula .fx.c1{border-color:rgba(34,201,196,.6);color:#7ef0ec}
+.formula .fx.c3{border-color:rgba(254,44,85,.65);color:#ff8ba3}
+.formula .op{font-size:20px;opacity:.55;font-weight:700}
+.hero .sub{color:rgba(255,255,255,.72);font-size:13.5px;line-height:2}
+.hbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hbtn{border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:600;border:1px solid rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.08)}
+.hbtn.pri{background:var(--accent);border-color:var(--accent)}
+.hbtn:hover{opacity:.88}
+/* ---------- 通用区块 ---------- */
+.sec-title{font-size:17px;font-weight:800;margin:32px 0 4px;display:flex;align-items:center;gap:8px}
+.sec-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
+.gcard{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:12.5px;color:#4b5563;line-height:1.7}
+.gcard b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.gcard .gn{color:var(--accent);font-weight:800;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.mcard{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:.15s;display:block}
+.mcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(17,24,39,.07);border-color:#ffd0da}
+.mcard .mi{font-size:22px}
+.mcard h3{font-size:15px;margin:8px 0 6px}
+.mcard p{font-size:12.5px;color:var(--muted);line-height:1.7;min-height:42px}
+.mcard .tag{display:inline-block;font-size:11px;color:var(--accent);background:#fff0f3;border-radius:20px;padding:2px 9px;margin-top:10px}
+.flow{display:flex;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 10px;overflow-x:auto}
+.fstep{flex:1;min-width:118px;position:relative;padding:6px 16px;text-align:center}
+.fstep .fn{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.fstep .ft{font-size:12.5px;font-weight:600;line-height:1.5}
+.fstep .fm{font-size:10.5px;color:#9ca3af;margin-top:2px}
+.fstep:not(:last-child)::after{content:"›";position:absolute;right:-6px;top:8px;color:#d1d5db;font-size:20px;font-weight:700}
+.flowwrap+.flowwrap{margin-top:10px}
+.flowcap{font-size:12px;color:var(--muted);margin:8px 4px 0}
+/* ---------- 可视化盒子 ---------- */
+.vizbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.vizbox .vt{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:2px;margin-bottom:14px}
+.tl,.stack{display:flex;border-radius:12px;overflow:hidden;min-height:76px;box-shadow:inset 0 0 0 1px var(--border)}
+.tl .seg,.stack .sp{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center;min-width:0;padding:6px 4px}
+.tl .seg b,.stack .sp b{font-size:12.5px}
+.tl .seg span,.stack .sp span{opacity:.85;font-size:10.5px;margin-top:3px;line-height:1.4;padding:0 4px}
+.legend{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{font-style:normal}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:7px 14px;font-size:13px;cursor:pointer;color:#374151}
+.tabs button.on{background:#111;color:#fff;border-color:#111}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.phase{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;position:relative}
+.phase .pk{font-size:11px;color:#fff;display:inline-block;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.phase h4{font-size:14.5px;margin-bottom:2px}
+.phase .pw{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.phase ul{margin-left:16px;font-size:12.5px;color:#4b5563;line-height:1.9}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.agent{background:#f8f9fb;border:1px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center;font-size:11.5px;color:#4b5563;line-height:1.5}
+.agent b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.agent.sup{grid-column:1/-1;background:#111;color:#cbd5e1;border-color:#111}
+.agent.sup b{color:#fff}
+.diag{border:1px solid var(--border);border-radius:14px;background:#fff;overflow:hidden}
+.diag details{border-bottom:1px solid var(--border)}
+.diag details:last-child{border-bottom:none}
+.diag summary{padding:14px 18px;cursor:pointer;font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px;list-style:none}
+.diag summary::-webkit-details-marker{display:none}
+.diag summary:hover{background:#fafbfc}
+.diag .lvl{font-size:11px;background:#111;color:#fff;border-radius:6px;padding:2px 8px;flex-shrink:0}
+.diag .body{padding:0 18px 16px 18px;font-size:13px;color:#374151;line-height:1.9}
+.diag .ok{color:var(--green);font-weight:700}
+.diag .no{color:var(--red);font-weight:700}
+/* ---------- Markdown 渲染 ---------- */
+.md{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px 32px;font-size:14px;line-height:1.9}
+.md h2{font-size:19px;margin:28px 0 12px;padding-bottom:8px;border-bottom:2px solid #f0f1f4}
+.md h2:first-child{margin-top:0}
+.md h3{font-size:15.5px;margin:24px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+.md h4{font-size:14px;margin:18px 0 8px}
+.md p{margin:8px 0}
+.md ul,.md ol{margin:8px 0 8px 22px}
+.md li{margin:4px 0}
+.md ul ul,.md ol ul{margin:4px 0 4px 18px}
+.md blockquote{border-left:4px solid var(--teal);background:#effcfc;padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;color:#0e5f5c;font-size:13px}
+.md code{background:#f3f4f6;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#c7254e;font-family:Consolas,"Courier New",monospace}
+.md pre{background:#16181d;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.75}
+.md pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--border);border-radius:12px}
+.md table,.dt table{width:100%;border-collapse:collapse;font-size:13px}
+.md th,.dt th{background:#f8f9fb;text-align:left;padding:10px 12px;font-size:12.5px;color:#374151;border-bottom:1px solid var(--border);white-space:nowrap}
+.md td,.dt td{padding:9px 12px;border-bottom:1px solid #f0f1f4;vertical-align:top}
+.md tr:last-child td,.dt tr:last-child td{border-bottom:none}
+.md tr:nth-child(even) td,.dt tr:nth-child(even) td{background:#fafbfc}
+.md hr{border:none;border-top:1px dashed var(--border);margin:18px 0}
+.md strong{color:#111}
+/* ---------- 模块页头 ---------- */
+.mhead{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.mhead .big{font-size:34px;line-height:1}
+.mhead h1{font-size:23px;font-weight:800}
+.mhead .meta{color:var(--muted);font-size:12.5px;margin-top:5px}
+.mhead .copyall{margin-left:auto;flex-shrink:0;border:1px solid var(--border);background:#fff;padding:8px 16px;border-radius:10px;font-size:12.5px;cursor:pointer}
+.mhead .copyall:hover{background:#111;color:#fff;border-color:#111}
+/* ---------- KPI 工具 ---------- */
+.kpi-row{display:grid;grid-template-columns:1.3fr 130px 80px 130px;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.kpi-row .kn b{font-size:13.5px;display:block}
+.kpi-row .kn span{font-size:11.5px;color:var(--muted)}
+.kpi-row input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:100%;outline:none;text-align:center}
+.kpi-row input:focus{border-color:var(--accent)}
+.kpi-row .kb{font-size:12.5px;color:var(--muted);text-align:center}
+.kpi-row .ks{font-size:12.5px;text-align:center;display:flex;align-items:center;gap:7px;justify-content:center}
+.lamp{width:13px;height:13px;border-radius:50%;background:#e5e7eb;flex-shrink:0}
+.lamp.g{background:var(--green);box-shadow:0 0 0 4px rgba(16,185,129,.14)}
+.lamp.y{background:var(--yellow);box-shadow:0 0 0 4px rgba(245,158,11,.14)}
+.lamp.r{background:var(--red);box-shadow:0 0 0 4px rgba(239,68,68,.14)}
+.verdict{margin-top:16px;border-radius:12px;padding:14px 18px;font-size:13.5px;font-weight:600;display:none;line-height:1.8}
+.verdict.g{background:#ecfdf5;color:#065f46;display:block}
+.verdict.y{background:#fffbeb;color:#92400e;display:block}
+.verdict.r{background:#fef2f2;color:#991b1b;display:block}
+/* ---------- 钩子库 ---------- */
+.hooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.hook{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.hook h4{font-size:14.5px;margin-bottom:5px}
+.hook .hd{font-size:12px;color:var(--muted);margin-bottom:10px}
+.hook pre{background:#f8f9fb;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px;white-space:pre-wrap;font-family:inherit;line-height:1.8;color:#1f2937;margin-bottom:12px;flex:1}
+.copybtn{align-self:flex-start;border:1px solid var(--border);background:#fff;padding:6px 16px;border-radius:8px;font-size:12.5px;cursor:pointer}
+.copybtn:hover{background:#111;color:#fff;border-color:#111}
+/* ---------- 页脚 ---------- */
+.credit{margin-top:36px;padding-top:18px;border-top:1px solid var(--border);font-size:11.5px;color:#9ca3af;line-height:2}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:.92}
+@media(max-width:940px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}
+  .nav{display:flex;overflow-x:auto;padding:8px}
+  .nav .group,.side-foot{display:none}
+  .nav a{white-space:nowrap;flex-shrink:0}
+  .kpi-row{grid-template-columns:1.2fr 90px 60px 100px}
+  .agents{grid-template-columns:repeat(2,1fr)}
+  .phases,.guide{grid-template-columns:1fr}
+  .container{padding:18px 14px 60px}
+  .search input{width:150px}
+  .md{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">TikTok <em>Mastery</em></div>
+    <small>全能运营控制台 · 5 合 1 整合版</small>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">双击即用 · 离线可用<br>核心口诀：3秒钩子 + 价值 + CTA</div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="crumbs" id="crumbs">TikTok Mastery / <b>总览</b></div>
+    <div class="search"><span class="si">🔍</span><input id="searchBox" placeholder="搜索能力：钩子 / 直播 / 选品 / 广告…"></div>
+  </div>
+  <div class="container" id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="text/plain" id="md-content-strategy">
+# 内容策略与算法优化
+
+> 整合自 chriscarterux/tiktok-content-strategy + nexscope tiktok-shop-content-strategy
+
+## 一、算法权重：平台到底推什么
+
+TikTok 算法按以下信号决定分发量：
+
+1. **完播率（最重权重）** — 视频 15-30 秒、强钩子防划走、快节奏无废话；90% 完播的短视频 > 50% 完播的长视频
+2. **互动率** — 文案里提问、适度有争议的观点、"你觉得呢？"引导评论
+3. **复看率** — 把价值点放在结尾、信息密度高（值得重看）、无缝循环
+4. **分享率** — 强共鸣内容、实用工具、情绪共振
+5. **观看时长** — 时长不是越长越好，看留存比例
+
+## 二、3 秒钩子（前 3 秒决定一切）
+
+**有效钩子模式：**
+
+- 痛点式："手机焦虑正在毁掉你的生活……"
+- 惊人数据："97% 的人不知道这个……"
+- 打断预期："别再用 [常见方法] 了……"
+- 快速收益："60 秒教你搞定 [想要的结果]"
+- 共鸣 POV："当你试图 [人人都有的挣扎]……"
+
+**钩子大忌：**
+
+- ❌ 慢热开场（"大家好，今天我给大家带来……"）
+- ❌ 先放 logo/品牌动画（用户直接划走）
+- ❌ 满屏文字的幻灯片
+- ❌ 让用户等待（"看到最后……"）
+
+## 三、黄金视频结构（15-30 秒）
+
+0-3s 钩子抓住注意力 → 3-10s 问题让观众代入痛点 → 10-20s 方案展示产品如何解决 → 20-25s 证明快速见证/结果 → 25-30s CTA "链接在主页/评论区"。
+
+**时长选择：**
+
+- 15-30s：完播率最高，适合带货和广告
+- 30-60s：教程、教育类
+- 60-90s：讲故事、深度内容（仅在留存强时用）
+
+## 四、内容支柱（两个配方按目标选）
+
+**配方 A — App 增长型（chriscarterux）：** 问题/方案 50%、社会证明 20%、教育 20%、热点娱乐 10%。
+
+**配方 B — Shop 带货型（nexscope，80/20 法则）：** 产品教育 40%（3条/周，直接促单）、娱乐 30%（2条/周，涨粉养号）、社会证明 20%（1条/周，建立信任）、幕后 10%（1条/周，真实感）。
+
+**按目标的格式选择：**
+
+| 格式 | 带货力 | 爆款力 | 制作成本 | 用途 |
+|---|---|---|---|---|
+| 产品演示 | 高 | 中 | 低 | 直接出单 |
+| 前后对比 | 高 | 高 | 中 | 证明+出单 |
+| 热点改编 | 中 | 高 | 低 | 涨粉 |
+| 教育科普 | 中 | 中 | 中 | 立人设 |
+| UGC 转发 | 高 | 中 | 低 | 信任+证明 |
+
+## 五、5 大爆款内容模式
+
+1. **变身式**："用 [产品] 的第 1 天 vs 第 30 天" — 前后对比 + 具体数据 + 真实见证
+2. **隐藏功能**："这个功能没人用但应该用" — 揭秘 + 快速教程 + 好奇心促下载/下单
+3. **共鸣吐槽**："只有 [目标人群] 才懂的事" — 清单式、强共鸣、软性植入
+4. **极速教程**："60 秒内解决 [问题]" — 快节奏、价值清晰
+5. **挑战赛**："跟我做 7 天 [挑战]" — 邀请参与、用产品记录、带 UGC
+
+## 六、标签策略（每条 3-5 个）
+
+1. 垂类标签（1万-10万帖）：#细分痛点词
+2. 中型标签（10万-100万帖）：#品类词
+3. 大流量标签（100万+帖）：#fyp #foryou
+4. 品牌标签：#你的品牌名
+5. CTA 标签：#linkinbio
+
+❌ 只用大标签（单 #fyp）、❌ 超过 7 个、❌ 蹭不相关热点。
+
+## 七、热门音乐策略
+
+- **时机**：趋势上升期（前 1-3 天）入场，选使用量 < 5 万的（早期趋势）
+- **回避**：使用量 > 100 万的（已被用烂）
+- **找趋势**：TikTok Creative Center（ads.tiktok.com/business/creativecenter）、刷 FYP 记录、竞品分析
+- **匹配**：音乐能量与内容调性一致，不硬凑
+
+## 八、发布时间与频率
+
+**黄金时段（参考时区 ET，按自己受众测试调整）：** 6-9 点（晨刷）、12-13 点（午休）、19-21 点（晚间放松）。
+
+**频率：** 最低 3-5 条/周；最佳 1-2 条/天；上限 3 条/天（避免被判刷屏）。
+
+**每周排期模板：**
+
+| 周一 | 周二 | 周三 | 周四 | 周五 | 周末 |
+|---|---|---|---|---|---|
+| 问题/方案 | 教育技巧 | 用户见证 | 蹭热点 | 教程 | 共鸣娱乐 |
+
+## 九、CTA 模式
+
+**视频内：** "链接在主页" / "在应用商店搜 [名字]" / "评论区扣 1 发你链接"
+
+**文案中：** "免费下载：主页链接" / #linkinbio
+
+**大忌：** ❌ 文案放长链接、❌ 没有价值主张就喊"点主页"、❌ 硬推销语气
+
+## 十、达人合作速览
+
+- 微达人（1万-10万粉）：互动更真实、成本低（约 $100-500/条）、垂类匹配
+- 合作形式：付费投稿、联盟佣金、产品置换
+- 筛选标准：受众匹配 + 互动率 > 5% + 内容调性合拍 + 过往商单质量
+- 详细见 affiliate-influencer 模块
+
+## 十一、数据基准（每周对照）
+
+| 指标 | 及格线 | 说明 |
+|---|---|---|
+| 完播率 | > 50% | 内容质量 |
+| 互动率 | > 5% | (赞+评+转)/播放 |
+| 主页访问率 | > 2% | 兴趣信号 |
+| 链接点击→转化 | > 10% | 落地承接 |
+| 播放率（播放/曝光） | > 70% | 钩子有效性（nexscope 口径） |
+| 收藏率 | > 1% | 内容价值 |
+
+## 十二、快速起量技巧
+
+1. **Stitch/Duet** 热门创作者视频，加上自己的视角并 @原作者
+2. **TikTok SEO**：文案、屏幕文字、标签都埋搜索关键词
+3. **系列化**："用 [产品] 的第 X 天" / "[问题] 技巧 #X"，养成追更
+4. **幕后内容**：开发过程、新品剧透、创始人故事
+
+## 十三、30 天内容日历节奏
+
+- 第 1 周：定 4 大支柱，每支柱发 2 条，测钩子
+- 第 2-3 周：数据复盘，放大最优格式，开始 A/B（先测钩子 → 再测格式 → 最后测 CTA）
+- 第 4 周：建立常青内容库（10 条演示 + 5 条教程 + 3 条对比 + 5 条幕后）随时补位
+</script>
+<script type="text/plain" id="md-hooks-and-scripts">
+# 钩子库与脚本模板
+
+> 整合自 chriscarterux 钩子模式 + nexscope 模板 + viral-factory 逐秒脚本结构
+
+## 一、逐秒脚本骨架（带货标准版，30 秒）
+
+[0-3s] HOOK：成品对比/产品特写/反常画面 + 大字标题 + whoosh 音效
+[3-8s] PROBLEM：口播点出痛点"你是不是也……"
+[8-18s] PRODUCT：产品英雄镜头 + 成分/功能特写 + 口播讲解
+[18-25s] PROOF：使用效果/客户见证/数据对比
+[25-30s] CTA：大字"链接在主页！" + 产品图 + sparkle 音效
+
+## 二、钩子模板库
+
+### 模板 1：问题-放大-解决（PAS）
+
+还在被 [问题] 折磨？我曾经 [具体挣扎描述]，直到我发现了这个……【产品演示】现在我 [正面结果]。试试：主页链接
+
+### 模板 2：好奇缺口
+
+这个 $[低价] 的东西，做到了 $[高价] 品牌做不到的事……【制造悬念】【揭晓产品 + 核心收益】【社会证明/数据】想要：[CTA]
+
+### 模板 3：热点改编
+
+[热门音频/格式开场] 我：[共鸣场景] 也是我：[产品作为解药]【音乐中产品演示】【结果/变化】[软性 CTA]
+
+### 模板 4：POV 共鸣
+
+POV：你正在 [目标人群的共同尴尬瞬间]……【演绎场景，3 秒内建立认同】"我也一样，直到……"【产品切入】
+
+### 模板 5：惊人数字
+
+97% 的人不知道 [反常识事实]……【快速展示为什么】【产品如何利用这一点】【CTA】
+
+### 模板 6：变身对比
+
+第 1 天 vs 第 30 天，用 [产品名]。【before 画面 + 痛苦数据】【过程快剪】【after 画面 + 具体数字】"想跟我一样？链接在主页。"
+
+### 模板 7：隐藏彩蛋
+
+[产品名] 的这个功能，90% 的人都没用过……【演示 + 揭秘价值】【30 秒教程】"关注看更多隐藏技巧。"
+
+## 三、钩子写作清单
+
+每条钩子发布前自查：
+
+- 3 秒内是否有画面冲突/悬念/利益点？
+- 第一句话是否删掉了所有寒暄？
+- 是否包含目标人群的身份词（"油皮姐妹""打工人"）？
+- 屏幕大字与口播是否同步？
+- 有没有可量化的数字（3 天、省 $50、7 天见效）？
+
+## 四、无人出镜口播稿规范（配合 AI 视频管线）
+
+- 语速：每秒约 2.5-3 个词（英文）/ 4-5 个字（中文）
+- 句子短：一行一个意思，方便逐词字幕
+- 数字具体："瘦了 8 斤" 优于 "瘦了很多"
+- 口播与画面节奏对齐：钩子段配快切，产品段配特写慢镜
+- 输出附 SRT：AI 配音（如 ElevenLabs）返回逐词时间戳可做卡拉OK式字幕
+
+## 五、评论区运营脚本
+
+- 置顶评论："哪一条最戳你？评论区告诉我 👇"
+- 常见问题预埋："很多人问多少钱 → 看主页链接（挂车价更便宜）"
+- 引导复看："最后 3 秒有彩蛋"（提升完播/复看）
+- 争议钩子（合规范围内）："我说的可能有人不同意……"
+
+## 六、系列化脚本框架
+
+| 系列 | 结构 | 追更钩子 |
+|---|---|---|
+| 用 [产品] 的第 X 天 | 现状 + 1 个改变 + 明日预告 | 进度悬念 |
+| [问题] 技巧 #X | 每期 1 个技巧 + 收藏引导 | "关注集齐全套" |
+| 老板/创始人日记 | 幕后决策 + 失败复盘 | 真实人设 |
+| 客户故事 Vol.X | 访问 + before/after | UGC 投稿入口 |
+
+## 七、15 秒极速版（广告投放常用）
+
+0-2s 钩子（成品冲击画面 + 一句痛点）→ 2-6s 产品一句话价值 + 核心卖点字幕 → 6-11s 使用演示快剪（3 个镜头）→ 11-15s 限时 CTA："今天下单立减 / 链接在主页"。
+
+> 投放素材与自然流量素材分开做：广告版节奏更快、卖点更前置；自然流量版可以多留一点故事性。
+</script>
+<script type="text/plain" id="md-video-production">
+# AI 视频批量生产线
+
+> 整合自 Vanszs/tiktok-viral-factory（多智能体视频工厂，MIT 协议）
+
+## 核心理念：混合素材管线（防 AI 限流）
+
+**纯 AI 生成的视频会被 TikTok 判定为 "AI slop" 而限流。** 正确做法是混合管线，让视频"像人做的"：
+
+| 素材类型 | 占比 | 来源 | 用途 |
+|---|---|---|---|
+| 库素材 | 60% | Pixabay / Pexels（免费 HD） | 场景铺垫：护肤过程、生活画面、结果展示 |
+| AI 产品镜头 | 20% | Kling AI 2.5（经 fal.ai，约 $0.07/秒） | 产品英雄镜头：9:16 电影感慢镜、成分特写 |
+| 叠加层 | 20% | FFmpeg 合成 | 大字标题、卡拉OK字幕、音效（whoosh/ding/sparkle） |
+
+## 7-Agent 工作流（营销部门式分工）
+
+Supervisor（营销总监）负责路由任务、质量把关；下设 Research（选品调研：趋势商品、竞品、市场情报）、Strategy（内容规划：内容日历、钩子库、发布排期）、Script Writer（脚本：15-60s + 逐词时间戳 + 钩子优化）、SEO Agent（标签、文案、发布时间、算法信号）、Producer（视频合成：Kling + 库素材 + TTS + FFmpeg）、Publisher（发布：Content Posting API 或导出手动上传）、Analytics（数据回流：播放/互动/收入 → 反哺策略）。
+
+## 生产流程（单条视频）
+
+**输入：** TikTok Shop 商品链接
+**输出：** 可发布的 15-60s 竖屏视频（1080×1920 mp4）+ SRT 字幕 + 优化后的文案/标签 + 缩略图 + metadata.json
+
+1. **Research**：抓取商品信息、同类爆款、卖点提炼
+2. **Strategy**：确定钩子方向与内容支柱（见 content-strategy 模块）
+3. **Script Writer**：按逐秒骨架写脚本（见 hooks-and-scripts 模块），标注逐词时间戳
+4. **Producer**：
+   - 库素材搜索：优先竖屏 → 智能裁切 → letterbox → pan&scan（兜底任意横竖版）
+   - AI 镜头：Kling 生成产品特写；**失败自动降级**为静态产品图 + FFmpeg 缩放 + sparkle
+   - TTS：ElevenLabs eleven_multilingual_v2（多语言、逐词时间戳做字幕同步）
+   - FFmpeg 合成：拼接、字幕、音效、转场
+5. **SEO**：标签组合（品牌+垂类+热点+长尾，3-5 个）、文案、发布时间
+6. **Publisher**：API 发布或打包导出
+
+## 量产与成本控制（参考：美妆个护垂类，100 条/月）
+
+| 项目 | 成本 | 说明 |
+|---|---|---|
+| Kling AI | ~$35/月 | 每条 5 秒产品镜头 × 100 条 |
+| ElevenLabs | ~$10/月 | 30 秒配音 × 100 条 |
+| LLM API | ~$5/月 | OpenAI 兼容接口均可（OpenAI/Groq/Together/本地） |
+| 库素材 | 免费 | Pixabay + Pexels |
+| **合计** | **~$50/月** | |
+
+**工程要点（viral-factory 内建）：**
+
+- **去重**：hash 跟踪已生成内容，避免跨批次重复
+- **成本追踪**：逐条视频实时记账 + 月度预算上限（默认 $50）
+- **降级策略**：AI 视频失败 → 静态图动效；素材无竖版 → 智能裁切链
+- **合规**：发布走 TikTok Content Posting API 官方通道
+
+## 三种管线模式
+
+1. **faceless（无人出镜）**：商品 URL → 全自动成品视频
+2. **batch（批量）**：商品清单 JSON → 批量生产 N 条
+3. **clipping（切片改造）**：已有长视频 → 切成短视频
+
+## 落地选择
+
+- **要全套自动化**：克隆 viral-factory（Python 3.11+ / FFmpeg / 各家 API key），python -m workflows.faceless --product-url "..." 直接跑
+- **只要方法论**：用本技能的逐秒骨架 + 混合素材配比，手动/半自动在剪映或 CapCut 里执行（60% 库素材 + 20% AI 镜头 + 20% 字幕音效）
+- **批量扩产前**：先用 5-10 条验证钩子与完播率（见 ads-and-analytics 模块基准），再上 batch 管线，避免量产废片
+</script>
+<script type="text/plain" id="md-shop-operations">
+# TikTok Shop 店铺运营（开店 / Listing / 定价 / 物流 / 客服 / 合规）
+
+> 整合自 nexscope-ai/eCommerce-Skills（seller-guide、listing-optimization、pricing、promotions、fulfillment、shipping、returns、reviews、compliance、inventory、customer-service）+ kangise/ecommerce-ai-skills 平台硬约束
+
+## 一、开店三阶段路线图
+
+### Phase 1：地基（第 1-4 周）
+
+- 提交 TikTok Shop 卖家申请 + 资质文件（营业执照/身份验证）
+- 配置收款、税务信息
+- 设置配送区域、运费模板、退货政策
+- 店铺主页装修（头像、banner、简介）
+- 上架首批 10-20 个商品，完成标题描述与图片视频
+
+### Phase 2：内容与流量（第 5-12 周）
+
+- 建立发布节奏（至少 1 条/天）与内容配比（演示/生活/UGC）
+- 沉淀 10-15 个核心标签
+- 每周数据复盘（见 ads-and-analytics 模块）
+
+### Phase 3：分销与放量（第 13 周起）
+
+- 开通达人分销计划（见 affiliate-influencer 模块）
+- 多渠道流量：自然流 + 达人 + 广告（见 ads-and-analytics 模块）
+- 按月设定 GMV/订单/粉丝/达人数里程碑
+
+## 二、Listing 优化（搜索 + 转化双引擎）
+
+### 标题（硬约束：≤ 80 字符）
+
+来源：kangise/ecommerce-ai-skills 本体约束 tiktok_shop.product.title.max_length: 80
+
+- 主关键词前置，品牌词 + 核心卖点词 + 品类词
+- 建议控制在 60 字符左右，80 是硬上限
+- 不要堆砌符号和无关热词
+
+### 描述结构模板
+
+🔥 钩子/核心收益一句话 → ✨ 关键特性（特性 1/2/3 + 对应收益）→ 💎 为什么选它（独特卖点）→ 📦 包裹清单 → 🎯 适合谁（使用场景/人群）→ #垂类标签 #品牌标签 #品类标签
+
+### 9 张主图规范
+
+1. 主图：白底、1:1、产品居中
+2. 场景图：真实使用环境
+3. 功能特写：核心卖点近拍
+4. 尺寸参照：展示大小比例
+5. 包装图：开箱体验
+6. 对比图：vs 竞品/传统方案
+7. Before/After：效果对比
+8. 信息图：参数与收益一图流
+9. 社会证明：好评截图/买家秀
+
+### 商品视频要求
+
+- 15-30 秒、9:16 竖屏、1080×1920
+- 前 3 秒必须抓人（同内容钩子标准）
+- 演示 + 收益 + 明确购买引导
+
+### 关键词与类目
+
+- 类目路径要具体到三级：大类 > 子类 > 细分
+- 属性填全（材质、尺寸、重量、颜色、适用人群）——影响搜索与推荐
+- 每周复查目标词排名，双周 A/B 测试图与价格，月度竞品分析
+
+## 三、定价策略
+
+- 竞品定价法：同类目 Top 卖家价格带 → 定位（引流款/利润款/形象款）
+- 记得把达人佣金（通常 10-25%）和平台费用算进毛利（利润测算参考 nexscope profit-margin-calculator-tiktok 思路：达人佣金 + 平台佣金 + 履约费 + 退货率折损）
+- 定价心理学：锚点价、捆绑提客单、限时折扣制造紧迫感
+- 促销工具组合：Flash Deal、优惠券、满减、包邮门槛、买赠捆绑
+
+## 四、履约与库存
+
+| 模式 | 适用 | 要点 |
+|---|---|---|
+| FBT（Fulfilled by TikTok） | 爆款/标品 | 平台仓配，时效好、体验佳，注意仓储费 |
+| 卖家自发货 | 长尾/定制 | 运费模板精细化，时效承诺留余量 |
+
+- 需求预测：按 7/30 天销量趋势备货，爆款备安全库存（断货会掉权重）
+- 爆款生命周期管理：起量期备货 → 高峰期锁价 → 衰退期清仓捆绑
+- 低库存预警线：畅销 SKU ≤ 7 天销量即补货
+
+## 五、客服与评价
+
+- 响应时效是体验分核心：目标 24 小时内（越快越好），高峰期设自动回复
+- 纠纷处理顺序：安抚 → 方案（补发/退款/补偿券）→ 复盘原因
+- 差评监控：出现差评 24 小时内回复并解决问题；差评率 > 3% 必须排查产品/物流根因
+- 好评引导：包裹卡 + 售后消息（不可利益诱导好评，违规）
+- UGC 利用：好评买家秀申请授权后用于内容与详情页
+
+## 六、退货管理
+
+- 清晰展示退货政策（时限、条件、运费承担方）
+- 退货率异常（> 15%）先做根因分析：尺码表不清？描述夸大？质量？物流慢？
+- 高退货品类（服饰鞋靴）用尺码推荐、实拍视频、买家秀降低预期差
+
+## 七、合规红线（重要）
+
+- **限售/禁售**：发布前核对 TikTok Shop 违禁清单（医疗器械、食品保健、成人用品等类目有资质门槛）
+- **知识产权**：不用未授权 IP 形象/音乐/品牌词；被投诉及时申诉
+- **内容准则**：不做夸大功效宣传（尤其美妆"7 天美白"类绝对化表述）、不虚假促销（先涨后降）
+- **数据真实**：不刷单刷评，平台检测会封店
+
+## 八、跨境（出海）要点
+
+- 市场选择：先做 1 个站点打透（US/UK/SEA 按供应链与物流优势选）
+- 合规：VAT/关税/产品认证（CE/FCC）按目的国要求
+- 本地化：语言、计量单位、节日促销日历（黑五/网一 vs 双 11 完全不同）
+- 物流：官方跨境物流 or 海外仓，计算好时效承诺与退换成本
+</script>
+<script type="text/plain" id="md-affiliate-influencer">
+# 达人分销与网红营销
+
+> 整合自 nexscope-ai/eCommerce-Skills（tiktok-shop-affiliate-program、tiktok-influencer-marketing、tiktok-creator-marketplace、tiktok-shop-creator-management）
+
+## 一、分销计划设计
+
+### 佣金阶梯（示例结构，按毛利调整）
+
+| 等级 | 条件 | 佣金 | 附加权益 |
+|---|---|---|---|
+| Bronze | 0-10 单/月 | 基础 X% | 可申请寄样 |
+| Silver | 11-25 单/月 | +2% | 新品优先体验 |
+| Gold | 26-50 单/月 | +4% | 独家产品线 |
+| Platinum | 50+ 单/月 | 定制 | 联合营销、专属活动 |
+
+- 行业参考：美妆个护 15-25%，服饰 10-20%，数码 5-10%
+- 促销期可设临时上浮（如 +3%）刺激集中出量
+- 月度激励：Top 3 达人现金/产品奖励
+
+### 达人筛选标准
+
+| 维度 | 建议门槛 | 原因 |
+|---|---|---|
+| 粉丝量 | 1万-100万 | 互动率与触达的最佳平衡 |
+| 互动率 | > 3%（微达人 > 5%） | 判断粉丝真实性 |
+| 受众画像 | 与目标客群匹配 | 年龄/性别/地域/兴趣 |
+| 内容质量 | 真实、有个人风格 | 品牌呈现效果 |
+| 垂类匹配 | 与品类强相关 | 转化率保障 |
+
+**付费达人参考价：** 微达人（1-10 万粉）$100-500/条；腰部（10-100 万）按 CPM 议价。
+
+## 二、招募渠道（5 条路）
+
+1. **TikTok Creator Marketplace（达人广场）**：官方撮合平台，可看达人数据
+2. **定向外联**：刷垂类爆款视频 → 私信/邮箱联系（附产品+佣金+寄样亮点）
+3. **MCN/达人机构**：批量合作，注意比价
+4. **老带新**：现有达人推荐返佣
+5. **开放申请入口**：店铺主页/招商页挂申请链接
+
+## 三、达人 Onboarding 四步（第 1-4 周）
+
+1. **审核**：收 media kit → 查粉丝画像与内容质量 → 品牌安全评估
+2. **配置**：发品牌手册 + 挂车链接/专属码 + 内容规范（可写不可写清单）
+3. **寄样**：合格达人自动批样 → 2 个工作日内发货 → 收货后 2 周内出内容
+4. **首发**：首条内容审核 → 发布 → 进入数据追踪
+
+**寄样策略：** 新达人给 1-2 个英雄产品；稳定出量的给全线；顶部达人给限定/新品首发。
+
+## 四、达人 Brief 模板
+
+1. **目标**：这条视频要什么（曝光/点击/成交）？
+2. **交付**：X 条视频 + 发布时间窗口 + 是否授权投流
+3. **必写**：产品名、核心卖点 1 个、CTA（挂车/评论扣 1）
+4. **禁忌**：不得宣称医疗功效、不得贬低竞品、不得脱离脚本核心卖点
+5. **参考**：附 2-3 条优秀案例视频链接
+（钩子与结构要求见 hooks-and-scripts 模块，达人可自由发挥表达）
+
+## 五、绩效追踪与归因
+
+**达人看板字段：** 达人 / 粉丝 / 发帖数 / 带来的点击 / 成交单 / GMV / 佣金支出 / ROI
+
+**归因方式（组合用）：**
+
+- 专属优惠码（直接归因）
+- UTM 链接参数
+- 平台联盟订单追踪（挂车）
+- 品牌提及监控（间接效果）
+
+**运营节奏：**
+
+- 每周：数据更新 + 新品预告
+- 每月：Top 达人案例拆解，落后达人 1v1 辅导
+- 每季：计划复盘，淘汰低效，升级阶梯
+
+## 六、放量节奏
+
+| 阶段 | 时间 | 动作 |
+|---|---|---|
+| 起步 | 1-3 月 | 招 20-30 个达人跑通流程，积累基线数据 |
+| 增长 | 4-6 月 | 扩到 50-75 人，按数据优化佣金结构 |
+| 规模 | 7-12 月 | 100+ 达人网络，达人共创产品/首发活动 |
+
+**6 个月健康目标（参考）：** 活跃达人 100 / 分销月 GMV $50k / 达人月均收入 $500 / 计划 ROI 400%+ / 达人留存 80%+
+
+## 七、原则
+
+- **质量 > 数量**：20 个活跃达人 > 100 个僵尸达人
+- **匹配 > 粉丝量**：受众契合度优先于粉丝数
+- **长期关系**：表现好的达人给稳定合作与专属权益，别一次性买卖
+- **给自由度**：给核心卖点与红线，表达方式让达人自己来（他们的观众吃他们的人设）
+</script>
+<script type="text/plain" id="md-live-selling">
+# 直播带货与 GPM 优化
+
+> 整合自 nexscope-ai/eCommerce-Skills（tiktok-live-selling）+ 领域实践补充
+
+## 一、核心指标：GPM（千次观看成交额）
+
+**GPM = 直播间 GMV / 观看人次 × 1000** — 直播带货的北极星指标，决定平台给不给更多流量。
+
+**优化 GPM 的 4 个杠杆：**
+
+1. **点击率**：封面/标题/直播间首屏画面
+2. **停留时长**：开场钩子、憋单话术、福袋活动
+3. **转化率**：排品结构、价格机制、逼单节奏
+4. **客单价**：捆绑、满赠、第二件半价
+
+## 二、开播前准备清单
+
+- **排品**：引流款（超低价吸引停留，1-2 个）+ 主推款（利润款，3-5 个）+ 形象款（拉高价值感）+ 清仓款
+- **脚本**：按 30-60 分钟一个循环写流程（见下方直播间脚本骨架）
+- **设备**：竖屏 9:16、补光灯、稳定网络、安静背景；美妆/服饰需要试妆/试穿区
+- **预热**：开播前 1-3 天发 2-3 条预热视频（预告直播间福利），挂直播间预告
+- **后台**：商品上架检查（价格、库存、优惠券）、福袋/优惠券配置、场控人员到位
+
+## 三、直播间脚本骨架（每 30 分钟循环）
+
+0-3min 开场：欢迎 + 今天福利预告（留住进场的人）
+3-10min 引流款讲解：限量开价，制造紧迫（"只有 100 单"）
+10-20min 主推款深度讲解：痛点 → 演示 → 价格机制 → 逼单
+20-25min 互动环节：福袋/抽奖/答疑（拉停留与互动数据）
+25-30min 循环重启：新进场的人再讲一遍引流款（新流量承接）
+
+## 四、憋单与逼单话术
+
+**憋单（拉停留）：** "这款等下 8 点整上链接，先点关注不迷路" / "想要的扣 1，扣得多我加库存"
+
+**逼单（促转化）：** "库存只剩最后 XX 单" / "这个价今天结束就恢复原价" / "3、2、1 上链接！"
+
+**打消顾虑：** "不好用 7 天无理由退" / "顺丰发货，48 小时到"
+
+> ⚠️ 合规：不虚假宣传库存与价格（"最后 X 单"必须真实），不绝对化功效表述。
+
+## 五、互动与留人技巧
+
+- 每个循环必有互动点：福袋、评论扣词、点赞解锁福利
+- 念 ID 欢迎新进场观众（归属感）
+- 实时看大屏数据：在线人数下滑 → 立刻切引流款/发福袋
+- 连麦 PK / 助播搭档：活跃气氛、轮换讲解避免疲劳
+
+## 六、直播后复盘（每场必做）
+
+| 指标 | 记录 | 优化方向 |
+|---|---|---|
+| GPM | 本场 vs 上场 | 低于类目均值先修转化 |
+| 平均停留时长 | | 短 → 改开场与福利节奏 |
+| 商品点击率 | 分商品看 | 低 → 改讲品顺序与演示 |
+| 转化率 | | 低 → 改价格机制与逼单话术 |
+| 涨粉数 | | 低 → 增加人设记忆点 |
+| UV 价值 | | 综合健康度 |
+
+**基准参考：** 新账号先求稳定开播（每周 3-5 场，每场 ≥ 2 小时）积累直播权重，再追求 GPM 数字；不同类目 GPM 差异大，以自己类目 Top50 直播间为对标。
+
+## 七、直播流量放大
+
+- 直播切片二次分发（精彩片段剪成短视频引流，见 video-production 模块 clipping 模式）
+- 直播广场投放：Live Shopping Ads 为直播间导流（见 ads-and-analytics 模块）
+- 预告视频 + 粉丝群 + 站外私域预热
+</script>
+<script type="text/plain" id="md-ads-and-analytics">
+# 付费广告与数据分析
+
+> 整合自 nexscope-ai/eCommerce-Skills（tiktok-shop-ads、tiktok-shop-analytics、ecommerce-ppc-strategy-planner）+ chriscarterux 指标体系 + kangise 诊断式思维
+
+## 一、广告类型与结构
+
+| 广告类型 | 目标 | 适用 | 出价策略 |
+|---|---|---|---|
+| Product Shopping Ads | 转化 | 商品卡直接成交 | 自动起量后转手动 |
+| Video Shopping Ads | 曝光+转化 | 短视频素材带货 | CPC/CPM |
+| Live Shopping Ads | 直播导流 | 大场直播预热 | 目标 CPA |
+
+**账户结构建议：** 计划（按目标分）→ 广告组（按受众分）→ 创意（3-4 条/组起测）。
+
+## 二、出价与预算节奏
+
+**冷启动（第 1-2 周）：**
+
+- 自动出价积累数据
+- 保守日预算：$50-100/天/计划
+- 目标 CPA 按毛利反推；设最低 ROAS 红线
+
+**放量（数据达标后）：**
+
+- 赢家广告组每次加预算 20-30%（一次性翻倍易触发重新学习）
+- 数据充足后（转化 ≥ 50 个/周）转手动出价
+- 放量期间死守 ROAS 红线，跌破即停
+
+**扩量路径：** 核心受众（已验证转化）→ 相似受众（购买者扩样）→ 兴趣泛化 → 动态商品再营销（DPA 挽回浏览未购）。
+
+## 三、素材测试计划
+
+**第 1 月基础测试：**
+
+- 3-4 版产品展示创意 A/B
+- 不同钩子与 CTA 对比
+- UGC 素材 vs 专业素材对比
+- 视频时长对比（15s vs 30s vs 60s）
+
+**第 2 月起进阶：**
+
+- 节日/热点主题素材
+- 动态商品目录广告
+- 直播大场导流素材
+- 放大表现最好的格式
+
+> 素材制作规范见 hooks-and-scripts 模块（15 秒极速版专门用于投放）与 video-production 模块（批量产出）。
+
+## 四、广告指标看板
+
+| 指标 | 目标 | 优化动作 |
+|---|---|---|
+| ROAS | ≥ 盈亏线 × 1.3 | 低 → 换素材/缩受众 |
+| CTR | ≥ 1-2% | 低 → 换钩子前 3 秒 |
+| CVR | ≥ 2-3% | 低 → 修落地页/listing |
+| CPA | ≤ 毛利允许值 | 高 → 出价与受众调整 |
+| 频次 | < 3（周） | 高 → 扩新受众防疲劳 |
+
+**优化节奏：** 每日看预算与表现 → 每周换素材调受众 → 每月复盘账户结构。
+
+## 五、诊断路径（广告不出单时按顺序查）
+
+借鉴 kangise/ecommerce-ai-skills 的"诊断路径而非泛泛建议"思想：
+
+曝光量正常？否 → 检查预算过低/出价过低/受众过窄/素材被判违规；是 → CTR 正常（≥1%）？否 → 素材问题：换钩子/换前 3 秒/换封面；是 → CVR 正常（≥2%）？否 → 落地问题：listing 图片价格评价（见 shop-operations 模块）；是 → 有单但 ROAS 低 → 客单/毛利问题：提客单（捆绑）或砍成本。
+
+**每一层只改一个变量，跑 3 天以上再下结论。**（本页上方"广告诊断决策树"可视化可直接点击排查）
+
+## 六、数据复盘体系（自然流+广告+直播+达人统一看）
+
+### 周报复盘模板
+
+周期 / 总 GMV / 环比；生意大盘（收入、订单、客单价 AOV、转化率、获客成本 CAC，各带环比）；内容表现（Top/Bottom 各 3 条：视频、播放、互动率、成交、GMV、ROI）；直播表现（场次、场均观看、峰值在线、直播转化率、场均 GMV）；达人表现（达人、内容、成交、佣金、ROI）；广告表现（ROAS、CTR、CVR、CPA、频次）。
+
+**结论三件事：** 1. 本周最有效的 1 个动作（放大）；2. 最差的一个环节（修复）；3. 下周 1 个实验假设。
+
+### 核心基准线（汇总速查）
+
+| 指标 | 基准 | 来源 |
+|---|---|---|
+| 完播率 | > 50% | chriscarterux |
+| 互动率 | > 5% | chriscarterux |
+| 播放率（播放/曝光） | > 70% | nexscope |
+| 广告 CTR | > 2% | nexscope |
+| 内容→成交转化 | > 3% | nexscope |
+| 收藏率 | > 1% | nexscope |
+| 达人互动率门槛 | > 3-5% | nexscope |
+| 频次上限（周） | < 3 | 领域实践 |
+
+### 月度节奏
+
+- 每月：类目基准对比（自己 vs Top 竞品）、季节性规律沉淀、内容缺口分析
+- 每季：渠道组合再平衡（自然/广告/达人/直播的 ROI 排序）
+
+## 七、A/B 测试纪律
+
+- 一次只测一个变量（钩子/格式/CTA/价格四选一）
+- 每组样本量足够（曝光 ≥ 1000 或转化 ≥ 30）再下结论
+- 测试周期：第 1-2 周测钩子 → 第 3-4 周测格式 → 第 5-6 周测 CTA（nexscope 框架）
+- 记录进实验日志，失败结论同样有价值
+</script>
+<script type="text/plain" id="md-product-research">
+# 选品与爆款潜力分析
+
+> 整合自 nexscope-ai/eCommerce-Skills（tiktok-shop-product-research、tiktok-shop-trending-products、dropshipping-product-research、market-gap-analysis）+ 领域实践
+
+## 一、爆款潜力 6 维评分模型
+
+对候选品逐项打分（1-5），总分 ≥ 24 进入测试清单：
+
+| 维度 | 5 分标准 | 1 分标准 |
+|---|---|---|
+| **视觉冲击力** | 一眼出效果（before/after、质地、变形） | 效果需要长周期才可见 |
+| **价格带** | $10-40（冲动消费区间） | > $100 需要长决策 |
+| **痛点强度** | 高频刚需 + 情绪共鸣（焦虑/尴尬/渴望） | 可有可无 |
+| **演示性** | 10 秒内能展示核心卖点 | 需要解释才懂 |
+| **达人愿推** | 佣金 15%+ 且物流轻、退货低 | 重货/高退货率/低佣金 |
+| **竞争格局** | 有需求但头部内容不饱和 | 巨头垄断或零需求验证 |
+
+**美妆个护是 TikTok Shop 第一 GMV 品类**（viral-factory 数据），新手垂类优先考虑：个护小电器、美妆工具、家居好物、解压玩具、宠物用品。
+
+## 二、选品验证流程
+
+1. **抓趋势**：
+   - TikTok Creative Center 热门商品与热门标签
+   - 刷 FYP + 搜品类词看近 7 天爆款视频（点赞/评论/挂车数量）
+   - 竞品店铺近 30 天上新与销量（第三方数据工具辅助）
+2. **查需求缺口**：差评挖矿——看竞品 1-3 星评论的高频抱怨，就是你的差异化卖点（见下方"市场缺口分析"）
+3. **算利润**：售价 − 达人佣金(15-25%) − 平台佣金 − 履约费 − 退货率折损 ≥ 3 倍成本，否则放弃
+4. **小步测试**：首批 50-100 件 + 寄样 10-20 个达人 + 5 条自产内容，2 周内看数据决定去留
+
+## 三、市场缺口分析框架
+
+- **供给盲点**：竞品都在讲卖点 A，没人讲痛点 B → 你来讲 B
+- **人群盲点**：品类内容都面向 mainstream，某个细分人群（如敏感肌/大码/左撇子）没人服务
+- **场景盲点**：产品默认用法之外的高价值场景（办公室/旅行/母婴）
+- **价格盲点**：$20-30 中间价格带空缺，品质感 + 可负担
+
+## 四、季节性机会日历（美区参考）
+
+| 月份 | 机会 |
+|---|---|
+| 1-2 月 | 新年决心（健身/护肤/收纳） |
+| 3-5 月 | 春季焕新、母亲节备货 |
+| 6-8 月 | 夏季（防晒/清凉/露营地） |
+| 9-10 月 | 秋冬过渡、万圣节 |
+| 11 月 | 黑五网一（全年最大，10 月就要备货） |
+| 12 月 | 圣诞礼物清单、年末清仓 |
+
+提前 6-8 周布局内容与达人寄样，热词提前埋。
+
+## 五、Dropshipping 特殊检查项
+
+- 供应商可靠性：发货时效 ≤ 7 天（TikTok Shop 对时效要求高，超时会扣体验分）
+- 样品先行：自己必须先收到样品实测（质量差 = 差评 + 退货率飙升）
+- 无品牌授权的产品不做（合规红线，见 shop-operations 模块）
+
+## 六、明确的能力边界（诚实清单）
+
+借鉴 kangise/ecommerce-ai-skills 的"失效边界"思想，本模型**不能**替代的东西：
+
+- 实时销量数据：需要用户提供或接第三方数据工具/官方 API（见 seller-api 模块）
+- 供应商谈判与质检：必须人工完成
+- "AI 预测爆款"：在没有至少一个完整季节的数据前，任何预测都不可靠 —— 先小批量实测，再谈规模化
+- 法律与认证判断：特殊类目（食品/化妆品/电子）需查目的国认证要求
+</script>
+<script type="text/plain" id="md-seller-api">
+# TikTok Shop 官方 API 与 CLI 操作
+
+> 整合自 mvanhorn/printing-press-library 的 pp-tiktok-shop（Apache-2.0）+ kangise/ecommerce-ai-skills 平台约束
+
+## 一、能力范围（Safe v1 哲学）
+
+**只做读操作 + 鉴权**，写操作（改库存等）暂缓 —— 避免误操作风险。适合：订单查询、商品盘点、库存检查、履约跟踪的自动化。
+
+### CLI 命令清单（tiktok-shop-pp-cli）
+
+| 命令 | 功能 |
+|---|---|
+| doctor | 检查配置、环境、鉴权就绪状态（不发起真实请求） |
+| auth status | 显示凭证配置状态（不泄露密钥） |
+| auth exchange --auth-code <code> | 用 Partner Center 授权码换 token（输出脱敏） |
+| auth refresh | 刷新 access token |
+| shops info | 列出已授权店铺 + 获取 shop_cipher |
+| orders list / orders get <id> | 订单列表/详情（含买家 PII，注意脱敏） |
+| products list / products get <id> | 商品列表/详情 |
+| inventory list --product-id <id> / inventory get <sku-id> | 库存查询 |
+| fulfillment list / fulfillment get <id> / fulfillment warehouses | 包裹/履约/仓库查询 |
+| which [query] | 能力到命令的解析 |
+| agent-context | 输出供 Agent 使用的 JSON 上下文 |
+
+**暂缓（勿尝试）：** inventory update（官方端点已确认，但等幂等性设计后再开放）。
+
+## 二、安装
+
+方式一：Printing Press 安装器（推荐）：
+
+npx -y @mvanhorn/printing-press-library install tiktok-shop --cli-only
+tiktok-shop-pp-cli --version   # 验证
+
+方式二：Go 直接安装（需 Go 1.26.6+）：
+
+go install github.com/mvanhorn/printing-press-library/library/commerce/tiktok-shop/cmd/tiktok-shop-pp-cli@latest
+
+MCP 服务版（供 Claude Desktop / Cursor 等使用）：
+
+go install github.com/mvanhorn/printing-press-library/library/commerce/tiktok-shop/cmd/tiktok-shop-pp-mcp@latest
+claude mcp add tiktok-shop-pp-mcp -- tiktok-shop-pp-mcp
+
+## 三、鉴权配置
+
+export TIKTOK_SHOP_APP_KEY="<Partner Center 获取>"
+export TIKTOK_SHOP_APP_SECRET="<Partner Center 获取>"
+export TIKTOK_SHOP_ACCESS_TOKEN="<官方 token exchange 获取>"
+export TIKTOK_SHOP_REFRESH_TOKEN="<官方 token exchange 获取>"
+export TIKTOK_SHOP_SHOP_CIPHER="<shops info 获取>"
+
+可选覆盖：TIKTOK_SHOP_CONFIG（配置文件路径）、TIKTOK_SHOP_BASE_URL（默认 https://open-api.tiktokglobalshop.com）、TIKTOK_SHOP_AUTH_BASE_URL（默认 https://auth.tiktok-shops.com）。
+
+**绝不硬编码密钥到代码/脚本/对话中。**
+
+## 四、Agent 模式与安全规则
+
+任何命令加 --agent（等价 --json --compact --no-input --no-color --yes）适配自动化调用；首次真实调用前用 --dry-run 检查签名请求形态。
+
+**安全规则（必须遵守）：**
+
+- 订单、履约、退货、买家标识一律按 PII 处理，展示时脱敏
+- shop_cipher 只从 shops info 获取，不猜测、不解密
+- 不重试变更类操作（当前只有鉴权类调用是写操作）
+- 只用官方 Partner Center 文档核对 API 行为，不用博客/Postman 集合/猜测
+- 出错先跑 doctor --json 定位
+
+**退出码：** 0 成功 / 1 未分类错误 / 2 用法错误 / 4 凭证缺失 / 5 上游 API 错误 / 7 限流 / 10 配置错误
+
+## 五、官方端点索引（自查文档用）
+
+| 用途 | 文档 ID（partner.tiktokshop.com/docv2/page/） |
+|---|---|
+| Seller API 总览 | 650b1f2ff1fd3102b93c6d3d |
+| 授权流程 | 678e3a2dbd083702fd17455c |
+| 签名算法 | 678e3a3d4ddec3030b238faf |
+| 订单列表/详情 | 650aa8094a0bb702c06df242 / 650aa8ccc16ffe02b8f167a0 |
+| 商品搜索/详情 | 6503081a56e2bb0289dd6d7d / 6509d85b4a0bb702c057fdda |
+| 库存查询/更新 | 650a9191c16ffe02b8eec161 / 6503068fc20ad60284b38858 |
+| 包裹搜索/详情 | 650aa592bace3e02b75db748 / 650aa39fbace3e02b75d8617 |
+
+## 六、平台硬约束速查（来自 kangise 本体）
+
+tiktok_shop.product.title.max_length: 80 字符
+
+生成 listing、做批量工具时以此为准（配合 shop-operations 模块的标题规范）。
+
+## 七、典型自动化场景
+
+- **每日盘货**：cron 跑 products list + inventory list → 低库存 SKU（< 7 天销量）自动告警
+- **订单监控**：orders list 定时拉新订单 → 未发货超时告警
+- **数据回流**：订单/商品数据入表 → 喂给 ads-and-analytics 模块的周报复盘
+- **与内容管线联动**：products get 提取商品信息 → 直接作为 video-production 模块的输入
+</script>
+<script>
+/* ================= 数据 ================= */
+const MODULES=[
+ {id:'content-strategy',icon:'📈',title:'内容策略与算法',desc:'钩子模式、黄金视频结构、标签与音乐策略、内容支柱、算法权重、CTA 与 KPI 基准',src:'源1+源2',viz:'strategy'},
+ {id:'hooks-and-scripts',icon:'🪝',title:'钩子与脚本模板',desc:'7 套钩子模板、逐秒脚本骨架、15 秒广告版、评论区与系列化脚本',src:'源1+源2+源5',viz:null},
+ {id:'video-production',icon:'🎬',title:'AI 视频生产线',desc:'7-Agent 工作流、60/20/20 混合素材管线、成本控制、防 AI 限流、三种量产模式',src:'源5',viz:'pipeline'},
+ {id:'shop-operations',icon:'🏪',title:'店铺运营',desc:'开店三阶段、Listing 优化（标题≤80字符）、9 图规范、定价/物流/客服/合规红线',src:'源2+源3',viz:'phases'},
+ {id:'affiliate-influencer',icon:'🤝',title:'达人分销与网红营销',desc:'佣金阶梯、达人筛选、寄样流程、Brief 模板、ROI 归因',src:'源2',viz:null},
+ {id:'live-selling',icon:'📺',title:'直播带货与 GPM',desc:'GPM 四杠杆、排品结构、30 分钟循环脚本、憋单逼单话术、复盘表',src:'源2+实践',viz:'loop'},
+ {id:'ads-and-analytics',icon:'📣',title:'付费广告与数据',desc:'3 类购物广告、出价放量节奏、广告诊断决策树、周报复盘模板、基准速查',src:'源2+源1+源3',viz:'diagnose'},
+ {id:'product-research',icon:'🔍',title:'选品与爆款分析',desc:'爆款潜力 6 维评分、需求缺口、季节性日历、dropshipping 检查、能力边界',src:'源2+源3',viz:null},
+ {id:'seller-api',icon:'🔌',title:'官方 API 与 CLI',desc:'CLI 命令清单、鉴权配置、安全规则、官方端点索引、自动化场景',src:'源4+源3',viz:null}
+];
+const MD={};
+MODULES.forEach(m=>{const el=document.getElementById('md-'+m.id);if(el)MD[m.id]=el.textContent;});
+const KPI=[
+ {n:'完播率',b:50,h:'内容质量核心指标',mod:'content-strategy'},
+ {n:'互动率',b:5,h:'(赞+评+转)÷播放',mod:'content-strategy'},
+ {n:'播放率（播放÷曝光）',b:70,h:'低于基准 = 钩子问题',mod:'content-strategy'},
+ {n:'点击率 CTR',b:2,h:'广告/挂车点击效率',mod:'ads-and-analytics'},
+ {n:'转化率',b:3,h:'点击→成交，低了先修 listing',mod:'shop-operations'},
+ {n:'收藏率',b:1,h:'内容价值信号',mod:'content-strategy'}
+];
+const HOOKS=[
+ {name:'① 问题-放大-解决（PAS）',d:'万能带货开场：先扎痛点，再给方案',t:'还在被 [问题] 折磨？\n我曾经 [具体挣扎描述]，直到我发现了这个……\n【产品演示】\n现在我 [正面结果]。\n试试：主页链接'},
+ {name:'② 好奇缺口',d:'低价高价值对比，制造悬念促完播',t:'这个 $[低价] 的东西，做到了 $[高价] 品牌做不到的事……\n【制造悬念】\n【揭晓产品 + 核心收益】\n【社会证明/数据】\n想要：[CTA]'},
+ {name:'③ 热点改编',d:'蹭热门音频/格式，涨粉带货兼顾',t:'[热门音频/格式开场]\n我：[共鸣场景]\n也是我：[产品作为解药]\n【音乐中产品演示】\n【结果/变化】\n[软性 CTA]'},
+ {name:'④ POV 共鸣',d:'目标人群身份代入，3 秒建立认同',t:'POV：你正在 [目标人群的共同尴尬瞬间]……\n【演绎场景】\n「我也一样，直到……」\n【产品切入】'},
+ {name:'⑤ 惊人数字',d:'反常识数据抓注意力',t:'97% 的人不知道 [反常识事实]……\n【快速展示为什么】\n【产品如何利用这一点】\n[CTA]'},
+ {name:'⑥ 变身对比',d:'before/after，证明力最强',t:'第 1 天 vs 第 30 天，用 [产品名]。\n【before 画面 + 痛苦数据】\n【过程快剪】\n【after 画面 + 具体数字】\n想跟我一样？链接在主页。'},
+ {name:'⑦ 隐藏彩蛋',d:'揭秘产品冷门价值，涨粉利器',t:'[产品名] 的这个功能，90% 的人都没用过……\n【演示 + 揭秘价值】\n【30 秒教程】\n关注看更多隐藏技巧。'}
+];
+/* ================= Markdown 渲染器 ================= */
+function esc(s){return s.replace(/&/g,'&'+'amp;').replace(/</g,'&'+'lt;').replace(/>/g,'&'+'gt;');}
+function inline(s){
+ s=esc(s);
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ return s;
+}
+function parseRow(row){
+ let s=row.trim();
+ if(s.startsWith('|'))s=s.slice(1);
+ if(s.endsWith('|'))s=s.slice(0,-1);
+ return s.split('|').map(c=>c.trim());
+}
+function buildList(items){
+ let html='';const stack=[];
+ for(const it of items){
+  while(stack.length>it.depth+1){html+='</'+stack.pop()+'>';}
+  while(stack.length<it.depth+1){stack.push(it.type);html+='<'+it.type+'>';}
+  html+='<li>'+inline(it.txt)+'</li>';
+ }
+ while(stack.length){html+='</'+stack.pop()+'>';}
+ return html;
+}
+function renderMD(src){
+ const lines=src.replace(/\r/g,'').split('\n');
+ let out=[],i=0;
+ while(i<lines.length){
+  const L=lines[i];
+  if(/^\s*$/.test(L)){i++;continue;}
+  if(/^```/.test(L)){
+   let buf=[];i++;
+   while(i<lines.length&&!/^```/.test(lines[i])){buf.push(lines[i]);i++;}
+   i++;
+   out.push('<pre><code>'+esc(buf.join('\n'))+'</code></pre>');continue;
+  }
+  if(/^\|/.test(L)&&i+1<lines.length&&/^\|[\s:\-|]+\|?\s*$/.test(lines[i+1])){
+   const head=parseRow(L);const rows=[];i+=2;
+   while(i<lines.length&&/^\|/.test(lines[i])){rows.push(parseRow(lines[i]));i++;}
+   let t='<div class="tbl"><table><thead><tr>'+head.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';
+   rows.forEach(r=>{t+='<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>';});
+   out.push(t+'</tbody></table></div>');continue;
+  }
+  const hm=L.match(/^(#{1,4})\s+(.*)/);
+  if(hm){const lv=hm[1].length;out.push('<h'+(lv+1)+'>'+inline(hm[2])+'</h'+(lv+1)+'>');i++;continue;}
+  if(/^>\s?/.test(L)){
+   let buf=[];
+   while(i<lines.length&&/^>\s?/.test(lines[i])){buf.push(lines[i].replace(/^>\s?/,''));i++;}
+   out.push('<blockquote>'+inline(buf.join(' '))+'</blockquote>');continue;
+  }
+  if(/^(-{3,}|\*{3,})\s*$/.test(L)){out.push('<hr>');i++;continue;}
+  if(/^\s*([-*]|\d+\.)\s+/.test(L)){
+   const items=[];
+   while(i<lines.length&&/^\s*([-*]|\d+\.)\s+/.test(lines[i])){
+    const ind=lines[i].match(/^(\s*)/)[1].length;
+    const type=/^\s*\d+\./.test(lines[i])?'ol':'ul';
+    const txt=lines[i].replace(/^\s*(?:[-*]|\d+\.)\s+/,'');
+    items.push({depth:ind>=2?1:0,txt,type});i++;
+   }
+   out.push(buildList(items));continue;
+  }
+  const buf=[L];i++;
+  while(i<lines.length&&!/^\s*$/.test(lines[i])&&!/^(#{1,4}\s|\||```|>|-{3,})/.test(lines[i])&&!/^\s*([-*]|\d+\.)\s+/.test(lines[i])){buf.push(lines[i]);i++;}
+  out.push('<p>'+buf.map(inline).join('<br>')+'</p>');
+ }
+ return out.join('\n');
+}
+/* ================= 可视化组件 ================= */
+function tlSeg(w,c,t,s){return '<div class="seg" style="width:'+w+'%;background:'+c+'"><b>'+t+'</b><span>'+s+'</span></div>';}
+function vizStrategy(){
+ const T=tlSeg(10,'#fe2c55','0-3s 钩子','大字+音效')+
+  tlSeg(23.4,'#f59e0b','3-10s 问题','痛点共鸣')+
+  tlSeg(33.3,'#3b82f6','10-20s 方案','产品演示')+
+  tlSeg(16.7,'#8b5cf6','20-25s 证明','见证/数据')+
+  tlSeg(16.6,'#10b981','25-30s CTA','行动指令');
+ const P=[
+  [['问题/方案',50,'#fe2c55'],['社会证明',20,'#8b5cf6'],['教育',20,'#3b82f6'],['热点娱乐',10,'#f59e0b']],
+  [['产品教育',40,'#3b82f6'],['娱乐',30,'#f59e0b'],['社会证明',20,'#8b5cf6'],['幕后',10,'#10b981']]
+ ];
+ const bar=p=>'<div class="stack">'+p.map(x=>'<div class="sp" style="width:'+x[1]+'%;background:'+x[2]+'"><b>'+x[0]+' '+x[1]+'%</b></div>').join('')+'</div>';
+ const leg=p=>'<div class="legend">'+p.map(x=>'<i><span class="dot" style="background:'+x[2]+'"></span>'+x[0]+' '+x[1]+'%</i>').join('')+'</div>';
+ return '<div class="vizbox"><div class="vt">30 秒带货视频 · 逐秒结构</div><div class="tl">'+T+'</div>'+
+  '<div class="legend"><i><span class="dot" style="background:#fe2c55"></span>前 3 秒决定 80% 的命运</i><i><span class="dot" style="background:#10b981"></span>完播率 > 50% 及格</i><i><span class="dot" style="background:#3b82f6"></span>9:16 · 1080×1920 · 15-60s</i></div>'+
+  '<div class="vt" style="margin-top:22px">内容支柱配比（按目标二选一）</div>'+
+  '<div class="tabs" data-tabs="p"><button class="on" data-t="0">App 增长型（源1）</button><button data-t="1">Shop 带货型（源2）</button></div>'+
+  '<div data-pane="0">'+bar(P[0])+leg(P[0])+'</div><div data-pane="1" style="display:none">'+bar(P[1])+leg(P[1])+'</div></div>';
+}
+function vizPipeline(){
+ const S='<div class="stack" style="min-height:86px">'+
+  '<div class="sp" style="width:60%;background:#3b82f6"><b>库素材 60%</b><span>Pixabay / Pexels 免费 HD<br>护肤过程、生活画面、结果</span></div>'+
+  '<div class="sp" style="width:20%;background:#fe2c55"><b>AI 镜头 20%</b><span>Kling AI<br>~$0.07/秒</span></div>'+
+  '<div class="sp" style="width:20%;background:#22a7a2"><b>叠加层 20%</b><span>大字/字幕/音效<br>FFmpeg</span></div></div>';
+ const AG=[['Research','选品调研'],['Strategy','内容规划'],['Script Writer','逐词脚本'],['SEO Agent','标签文案'],['Producer','视频合成'],['Publisher','API 发布'],['Analytics','数据回流']];
+ const G='<div class="agents"><div class="agent sup"><b>Supervisor · 营销总监</b>路由任务 · 质量把关</div>'+AG.map(a=>'<div class="agent"><b>'+a[0]+'</b>'+a[1]+'</div>').join('')+'</div>';
+ return '<div class="vizbox"><div class="vt">混合素材管线（防 AI 限流的关键）</div>'+S+
+  '<div class="legend"><i><span class="dot" style="background:#3b82f6"></span>纯 AI 视频会被判「AI slop」限流，混着做才像人</i><i><span class="dot" style="background:#fe2c55"></span>AI 镜头失败自动降级为静态图动效</i></div>'+
+  '<div class="vt" style="margin-top:20px">7-Agent 生产分工</div>'+G+'</div>';
+}
+function vizPhases(){
+ const P=[
+  ['#3b82f6','Phase 1 · 地基','第 1-4 周',['资质申请与验证','收款/税务/运费模板','首批 10-20 个商品上架']],
+  ['#f59e0b','Phase 2 · 内容与流量','第 5-12 周',['日更节奏（≥1条/天）','沉淀 10-15 个核心标签','每周数据复盘']],
+  ['#10b981','Phase 3 · 分销与放量','第 13 周起',['开通达人分销','自然流+达人+广告','月度 GMV 里程碑']]
+ ];
+ return '<div class="vizbox"><div class="vt">开店三阶段路线图</div><div class="phases">'+P.map(p=>
+  '<div class="phase"><span class="pk" style="background:'+p[0]+'">'+p[1]+'</span><h4>'+p[1].split(' · ')[1]+'</h4><div class="pw">'+p[2]+'</div><ul>'+p[3].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div></div>';
+}
+function vizLoop(){
+ const T=tlSeg(10,'#10b981','0-3min','开场+福利预告')+
+  tlSeg(23.4,'#3b82f6','3-10min','引流款开价')+
+  tlSeg(33.3,'#fe2c55','10-20min','主推款+逼单')+
+  tlSeg(16.7,'#8b5cf6','20-25min','福袋/抽奖')+
+  tlSeg(16.6,'#f59e0b','25-30min','循环重启');
+ return '<div class="vizbox"><div class="vt">直播间 30 分钟循环脚本</div><div class="tl">'+T+'</div>'+
+  '<div class="legend"><i><span class="dot" style="background:#f59e0b"></span>每 30 分钟一个循环：新流量进场重新讲引流款</i><i><span class="dot" style="background:#fe2c55"></span>GPM = GMV ÷ 观看人次 × 1000</i></div></div>';
+}
+function vizDiagnose(){
+ const D=[
+  ['第 1 关 · 曝光量正常吗？','<span class="no">否</span> → 检查：预算过低 / 出价过低 / 受众过窄 / 素材被判违规<br><span class="ok">是</span> → 进入下一关'],
+  ['第 2 关 · CTR ≥ 1% 吗？','<span class="no">否</span> → 素材问题：换钩子 / 换前 3 秒 / 换封面<br><span class="ok">是</span> → 进入下一关'],
+  ['第 3 关 · CVR ≥ 2% 吗？','<span class="no">否</span> → 落地问题：listing 图片 / 价格 / 评价（去店铺运营模块修）<br><span class="ok">是</span> → 进入下一关'],
+  ['第 4 关 · ROAS 达标吗？','<span class="no">否</span> → 客单/毛利问题：捆绑提客单 或 砍成本<br><span class="ok">是</span> → 🎉 结构健康，按 20-30% 步进放量']
+ ];
+ return '<div class="vizbox"><div class="vt">广告不出单 · 四关诊断决策树（点击展开）</div><div class="diag">'+
+  D.map((d,i)=>'<details'+(i===0?' open':'')+'><summary><span class="lvl">关卡 '+(i+1)+'/4</span>'+d[0]+'</summary><div class="body">'+d[1]+'</div></details>').join('')+
+  '</div><div class="legend"><i>⚠️ 每一关只改一个变量，跑 3 天以上再下结论</i></div></div>';
+}
+/* ================= 视图 ================= */
+function viewHome(kw){
+ const k=(kw||'').trim().toLowerCase();
+ const cards=MODULES.filter(m=>!k||(m.title+m.desc+m.src).toLowerCase().includes(k));
+ const cardsHtml=cards.length?cards.map(m=>
+  '<a class="mcard" href="#/m/'+m.id+'"><div class="mi">'+m.icon+'</div><h3>'+m.title+'</h3><p>'+m.desc+'</p><span class="tag">'+m.src+'</span></a>').join('')
+  :'<div class="gcard">没有匹配「'+esc(kw)+'」的模块，换个词试试（钩子 / 直播 / 达人 / API…）</div>';
+ const f1=[['选品评分','product-research'],['开店+Listing','shop-operations'],['前 5 条脚本','hooks-and-scripts'],['内容日历','content-strategy'],['达人分销','affiliate-influencer'],['广告放量+周复盘','ads-and-analytics'],['AI 管线日更','video-production']];
+ const f2=[['钩子前 3 秒','hooks-and-scripts'],['详情页/9 图','shop-operations'],['价格带','shop-operations'],['评价/差评','shop-operations'],['物流时效','shop-operations']];
+ const bm=[['完播率','> 50%','内容质量'],['互动率','> 5%','(赞+评+转)/播放'],['播放率','> 70%','钩子有效性'],['广告 CTR','> 2%','素材效果'],['转化率','> 3%','内容→成交'],['收藏率','> 1%','内容价值'],['达人互动率','> 3-5%','粉丝真实性'],['广告频次','< 3/周','防疲劳']];
+ return '<div class="hero"><div class="kick">TIKTOK MASTERY · 5 合 1 整合技能</div>'+
+  '<h1>3 秒钩子 + 价值 + CTA</h1>'+
+  '<div class="formula"><span class="fx c1">🪝 3 秒钩子</span><span class="op">+</span><span class="fx">💎 价值</span><span class="op">+</span><span class="fx c3">🎯 CTA</span><span class="op">→</span><span class="fx">FYP 算法推荐</span></div>'+
+  '<div class="sub">完播率 > 50% 及格 · 80% 创意精力花在钩子上 · 9:16 竖屏 1080×1920 · 15-60 秒（30 秒最佳）<br>整合 5 个开源 TikTok Skill：内容策略 → 店铺运营 → 达人分销 → 直播 → 广告 → 数据 → AI 自动化</div>'+
+  '<div class="hbtns"><a class="hbtn pri" href="#/kpi">🧪 KPI 体检</a><a class="hbtn" href="#/hooks">✍️ 钩子库</a><a class="hbtn" href="#/m/content-strategy">从内容策略开始 →</a></div></div>'+
+  '<div class="guide"><div class="gcard"><b><span class="gn">①</span>先定位阶段</b>冷启动看「店铺运营」，没流量看「内容策略」，不出单看「广告与数据」的诊断树</div>'+
+  '<div class="gcard"><b><span class="gn">②</span>进模块抄框架</b>每个模块都是可直接照抄的模板/表格/话术，不用自己发明方法论</div>'+
+  '<div class="gcard"><b><span class="gn">③</span>用工具落地</b>KPI 体检对照基准找短板，钩子库一键复制模板开写</div></div>'+
+  '<div class="sec-title">🗺️ 能力地图（9 大模块）</div><div class="sec-sub">点击卡片进入模块 · 也可用右上角搜索</div><div class="cards">'+cardsHtml+'</div>'+
+  '<div class="sec-title">🚀 典型工作流</div><div class="sec-sub">跟着步骤走，每一步都有对应模块支撑</div>'+
+  '<div class="flowwrap"><div class="flow">'+f1.map((s,i)=>'<div class="fstep"><div class="fn">'+(i+1)+'</div><div class="ft">'+s[0]+'</div><div class="fm">'+s[1]+'</div></div>').join('')+'</div><div class="flowcap">工作流 A：新品从 0 到 1 上线</div></div>'+
+  '<div class="flowwrap"><div class="flow">'+f2.map((s,i)=>'<div class="fstep"><div class="fn">'+(i+1)+'</div><div class="ft">'+s[0]+'</div><div class="fm">'+s[1]+'</div></div>').join('')+'</div><div class="flowcap">工作流 B：有流量不转化？按顺序排查</div></div>'+
+  '<div class="sec-title">📊 核心基准速查</div><div class="sec-sub">每周对照一次，低于基准先修再看增长 · 详细用法见 🧪 KPI 体检</div>'+
+  '<div class="vizbox"><div class="dt"><table><thead><tr><th>指标</th><th>基准</th><th>说明</th></tr></thead><tbody>'+
+  bm.map(r=>'<tr><td><b>'+r[0]+'</b></td><td style="color:var(--accent);font-weight:700">'+r[1]+'</td><td style="color:var(--muted)">'+r[2]+'</td></tr>').join('')+
+  '</tbody></table></div></div>'+
+  '<div class="credit">整合来源：chriscarterux/tiktok-content-strategy · nexscope-ai/eCommerce-Skills · kangise/ecommerce-ai-skills · mvanhorn/printing-press-library (pp-tiktok-shop) · Vanszs/tiktok-viral-factory — 2026-10 整合生成</div>';
+}
+function viewModule(id){
+ const m=MODULES.find(x=>x.id===id);
+ if(!m)return viewHome('');
+ const body=MD[id].replace(/^#[^\n]*\n+/,'');
+ const viz={strategy:vizStrategy,pipeline:vizPipeline,phases:vizPhases,loop:vizLoop,diagnose:vizDiagnose}[m.viz];
+ return '<div class="mhead"><div class="big">'+m.icon+'</div><div><h1>'+m.title+'</h1><div class="meta">来源：'+m.src+' · 整合版 TikTok Mastery</div></div>'+
+  '<button class="copyall" data-copyid="'+id+'">📋 复制模块全文</button></div>'+
+  (viz?viz():'')+
+  '<div class="md">'+renderMD(body)+'</div>';
+}
+function viewKpi(){
+ return '<div class="mhead"><div class="big">🧪</div><div><h1>KPI 体检</h1><div class="meta">输入你最近 7 天的数据 → 红绿灯对照行业基准 → 精准定位短板</div></div></div>'+
+  '<div class="vizbox"><div class="vt">填写百分比数值（如完播率 42 就填 42）</div>'+
+  KPI.map((k,i)=>'<div class="kpi-row"><div class="kn"><b>'+k.n+'</b><span>'+k.h+'</span></div>'+
+   '<input type="number" step="0.1" min="0" max="100" data-i="'+i+'" placeholder="填数值">'+
+   '<div class="kb">基准 '+k.b+'%</div><div class="ks"><span class="lamp" id="lamp'+i+'"></span><span id="st'+i+'" style="color:var(--muted)">待填写</span></div></div>').join('')+
+  '<div class="verdict" id="verdict"></div></div>'+
+  '<div class="vizbox"><div class="vt">体检结论怎么用</div><div class="diag">'+
+  '<details open><summary><span class="lvl">红灯</span>低于基准 70%</summary><div class="body">优先修复项。按指标去对应模块：<b>完播/播放率</b> → 钩子与脚本模板；<b>CTR</b> → 换前 3 秒与封面；<b>转化率</b> → 店铺运营的 listing 与 9 图。</div></details>'+
+  '<details><summary><span class="lvl">黄灯</span>接近基准</summary><div class="body">方向对了，做 A/B 测试微调：先测钩子 → 再测格式 → 最后测 CTA（一次只改一个变量，跑 3 天以上）。</div></details>'+
+  '<details><summary><span class="lvl">绿灯</span>达到基准</summary><div class="body">可以放量：广告预算按 20-30% 步进上调，同步开达人分销放大，并把赢家格式沉淀为常青内容库。</div></details>'+
+  '</div></div>';
+}
+function viewHooks(){
+ return '<div class="mhead"><div class="big">✍️</div><div><h1>钩子库</h1><div class="meta">7 套可直接套用的开场模板 · 把 [方括号] 换成你的产品和人群 · 一键复制</div></div></div>'+
+  '<div class="vizbox"><div class="vt">使用原则</div><div class="legend" style="margin-top:0"><i>🎯 80% 的创意精力花在前 3 秒</i><i>🚫 禁止「大家好今天我…」式寒暄开场</i><i>🔢 钩子里带具体数字（3 天 / 省 $50 / 7 天见效）</i></div></div>'+
+  '<div class="hooks">'+HOOKS.map((h,i)=>'<div class="hook"><h4>'+h.name+'</h4><div class="hd">'+h.d+'</div><pre id="hk'+i+'"></pre><button class="copybtn" data-hk="'+i+'">📋 复制模板</button></div>').join('')+'</div>';
+}
+function fillHooks(){HOOKS.forEach((h,i)=>{const el=document.getElementById('hk'+i);if(el)el.textContent=h.t;});}
+/* ================= 复制 / 提示 ================= */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}
+function copyText(txt,btn){
+ const done=()=>{if(btn){const o=btn.textContent;btn.textContent='✓ 已复制';btn.disabled=true;setTimeout(()=>{btn.textContent=o;btn.disabled=false;},1200);}toast('已复制到剪贴板');};
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('复制失败，请手动选择文本');}document.body.removeChild(ta);};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fb);}else fb();
+}
+/* ================= KPI 计算 ================= */
+function computeKpi(){
+ let red=0,yellow=0,green=0,filled=0;
+ KPI.forEach((k,i)=>{
+  const inp=document.querySelector('.kpi-row input[data-i="'+i+'"]');
+  const lamp=document.getElementById('lamp'+i),st=document.getElementById('st'+i);
+  if(!inp||!lamp)return;
+  const v=parseFloat(inp.value);
+  lamp.className='lamp';
+  if(isNaN(v)){st.textContent='待填写';st.style.color='var(--muted)';return;}
+  filled++;
+  if(v>=k.b){green++;lamp.classList.add('g');st.textContent='✓ 达标';st.style.color='#065f46';}
+  else if(v>=k.b*0.7){yellow++;lamp.classList.add('y');st.textContent='接近';st.style.color='#92400e';}
+  else{red++;lamp.classList.add('r');st.textContent='未达标';st.style.color='#991b1b';}
+ });
+ const vd=document.getElementById('verdict');
+ if(!vd)return;
+ vd.className='verdict';
+ if(filled===0)return;
+ if(red>0){vd.classList.add('r');vd.innerHTML='🔴 有 '+red+' 项未达标 —— 先修短板再谈增长。未达标项对应模块：'+(KPI.filter((k,i)=>{const inp=document.querySelector('.kpi-row input[data-i="'+i+'"]');return inp&&!isNaN(parseFloat(inp.value))&&parseFloat(inp.value)<k.b*0.7;}).map(k=>'「'+k.n+'」→ '+k.mod).join('；'));}
+ else if(yellow>0){vd.classList.add('y');vd.innerHTML='🟡 '+yellow+' 项接近基准 —— 做小步 A/B 优化（先钩子→再格式→最后 CTA，一次一个变量，跑 3 天以上）。';}
+ else{vd.classList.add('g');vd.innerHTML='🟢 全部达标 —— 可以放量：广告预算按 20-30% 步进上调，同步开达人分销，沉淀常青内容库。';}
+}
+/* ================= 导航 / 路由 ================= */
+const NAV=[{h:'#/home',i:'🏠',t:'总览',g:'开始'}]
+ .concat(MODULES.map(m=>({h:'#/m/'+m.id,i:m.icon,t:m.title,g:'能力模块'})))
+ .concat([{h:'#/kpi',i:'🧪',t:'KPI 体检',g:'实用工具'},{h:'#/hooks',i:'✍️',t:'钩子库'}]);
+function buildNav(){
+ let html='',lastG='';
+ NAV.forEach(n=>{
+  if(n.g&&n.g!==lastG){html+='<div class="group">'+n.g+'</div>';lastG=n.g;}
+  html+='<a href="'+n.h+'"><span class="ico">'+n.i+'</span>'+n.t+'</a>';
+ });
+ document.getElementById('nav').innerHTML=html;
+}
+function route(){
+ const h=location.hash||'#/home';
+ let html='',cr='总览';
+ const m=h.match(/^#\/m\/([\w-]+)$/);
+ if(m&&MD[m[1]]){html=viewModule(m[1]);cr=MODULES.find(x=>x.id===m[1]).title;}
+ else if(h==='#/kpi'){html=viewKpi();cr='KPI 体检';}
+ else if(h==='#/hooks'){html=viewHooks();cr='钩子库';}
+ else{html=viewHome('');cr='总览';}
+ document.getElementById('app').innerHTML=html;
+ document.getElementById('crumbs').innerHTML='TikTok Mastery / <b>'+cr+'</b>';
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===h));
+ if(h==='#/hooks')fillHooks();
+ window.scrollTo(0,0);
+}
+/* ================= 事件 ================= */
+document.addEventListener('click',e=>{
+ const cb=e.target.closest('[data-copyid]');
+ if(cb){copyText(MD[cb.getAttribute('data-copyid')],cb);return;}
+ const hb=e.target.closest('[data-hk]');
+ if(hb){copyText(HOOKS[+hb.getAttribute('data-hk')].t,hb);return;}
+ const tb=e.target.closest('[data-tabs] button');
+ if(tb){
+  const key=tb.closest('[data-tabs]').getAttribute('data-tabs');
+  tb.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===tb));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.style.display=p.getAttribute('data-pane')===tb.getAttribute('data-t')?'':'none');
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.matches('.kpi-row input'))computeKpi();
+ if(e.target.id==='searchBox'){
+  const v=e.target.value;
+  document.getElementById('app').innerHTML=viewHome(v);
+  document.getElementById('crumbs').innerHTML='TikTok Mastery / <b>'+(v?'搜索：'+esc(v):'总览')+'</b>';
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/home'&&!v));
+ }
+});
+window.addEventListener('hashchange',route);
+buildNav();
+route();
+</script>
+</body>
+</html>

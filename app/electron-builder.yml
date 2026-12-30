@@ -8,6 +8,8 @@ files:
   - package.json
   - src/**
   - assets/**
+  # The cm.66ai.biz skill packs ship as plain extraResources, not twice inside the asar.
+  - '!assets/cm-skills/**'
 # The Host runs pnpm as a separate Node process to install plugins, and the Office payload's
 # plain Node runs the LibreOffice Kit CLI: both must be plain files outside the asar.
 asarUnpack:
@@ -24,6 +26,8 @@ extraResources:
     to: primary-runtime
   - from: build/runtime/office-skills
     to: office-skills
+  - from: assets/cm-skills
+    to: cm-skills
 # node-pty, sharp and koffi ship prebuilt binaries for each platform. A rebuild would compile
 # node-pty from source and needs a C++ toolchain.
 npmRebuild: false

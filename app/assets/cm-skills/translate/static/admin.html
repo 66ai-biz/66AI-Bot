@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理后台 · 实时直播同传</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 640px;">
+    <header>
+      <div class="brand">
+        <div>
+          <h1>管理后台</h1>
+          <div class="sub">实时直播同传 · 服务配置</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge ok" id="userBadge"><span class="dot"></span><span>—</span></span>
+      </div>
+    </header>
+
+    <!-- API Key 配置 -->
+    <div class="card">
+      <h2>API Key 配置</h2>
+      <div class="hint" style="margin-bottom: 12px;">
+        填写后保存<b>立即生效</b>，无需重启服务。当前状态：<b id="keyStatus">加载中…</b>
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label>API Key</label>
+        <input type="password" id="keyInput" placeholder="粘贴 API Key" autocomplete="off" />
+      </div>
+      <button class="btn btn-start" id="btnSave">保存</button>
+      <div class="auth-error" id="saveError"></div>
+    </div>
+
+    <!-- 网络代理 -->
+    <div class="card">
+      <h2>网络代理（访问 Google API 用）</h2>
+      <div class="hint" style="margin-bottom: 12px;">
+        直连不通时需要走代理，例如 <code>http://192.168.152.1:10809</code>（主系统 v2rayN 需开启「允许来自局域网的连接」）。当前：<b id="proxyStatus">加载中…</b>
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label>代理地址（留空 = 直连）</label>
+        <input type="text" id="proxyInput" placeholder="http://主系统IP:端口" autocomplete="off" />
+      </div>
+      <button class="btn btn-start" id="btnSaveProxy">保存代理</button>
+      <button class="btn" id="btnNetCheck" style="background:#64748b;color:#fff;">网络诊断</button>
+      <div class="auth-error" id="proxyError"></div>
+      <div class="hint" id="netResult" style="margin-top: 8px; white-space: pre-line;"></div>
+    </div>
+
+    <!-- 服务状态 -->
+    <div class="card">
+      <h2>服务状态</h2>
+      <div class="hint svc-info" id="svcInfo">加载中…</div>
+    </div>
+
+    <!-- 说明 -->
+    <div class="card">
+      <h2>说明</h2>
+      <div class="hint">
+        保存的 Key 会写入项目目录 <code>.env</code> 文件，服务自动热加载，前端直接点「开始」即可使用。
+        登录账号可在 <code>.env</code> 中修改（前端账号 <code>APP_USER / APP_PASS</code>，管理员账号 <code>ADMIN_USER / ADMIN_PASS</code>，改完重启服务生效）。
+      </div>
+    </div>
+
+    <footer>管理后台 · 仅限管理员访问</footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

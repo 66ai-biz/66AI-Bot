@@ -1,0 +1,54 @@
+====================================================================
+ 66AI 代码视频工坊 · 使用说明
+====================================================================
+
+【这是什么】
+不调用视频生成模型，而是让 AI 写动画代码：一个自包含 HTML 文件，
+画面是时间的纯函数；Playwright 逐帧截图，FFmpeg 合成 MP4。
+字幕、镜头、转场、节奏全部是代码，可精确修改后重渲。
+适合：图解动画 / 数据视频 / 产品演示 / 动态字幕 / 动效片头。
+
+【环境要求（一次性准备）】
+1. Node.js 18 或更高版本        https://nodejs.org 下载安装
+2. FFmpeg（加入 PATH）           https://ffmpeg.org 下载，解压后把 bin 目录加入系统 Path
+   验证：命令行执行 ffmpeg -version 有输出即可
+3. Chrome 或 Edge 浏览器（Windows 电脑一般自带，无需额外操作）
+4. playwright-core（渲染引擎驱动，只装一次）：
+   打开命令行，cd 进入本技能目录，执行：
+       npm install playwright-core
+   （装完后 node_modules 出现在技能目录内即可，脚本会自动找到）
+
+【怎么用（WorkBuddy 里一句话）】
+装好技能后，直接说需求即可，例如：
+  · "用代码帮我做一支 30 秒的图解动画视频，讲清楚 XXX"
+  · "把这份数据做成一段会动的柱状图视频"
+  · "生成一个产品界面演示短片（代码逐帧渲染）"
+AI 会自动：分镜 → 写 video.html → 关键帧自检 → 全量渲染 → FFmpeg 合成。
+
+【手动渲染命令（可选）】
+  关键帧自检（先跑这个，很快）：
+    node scripts/render.mjs --html video.html --out frames --mode keyframes --check
+  全量渲染 30fps：
+    node scripts/render.mjs --html video.html --out frames --mode full --fps 30
+  合成 MP4：
+    ffmpeg -y -framerate 30 -i frames/f_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 18 out.mp4
+  常用参数：--width 1280 --height 720 --scale 2（高清）、--mode range --start 0.2 --end 0.8（只渲一段）
+
+【要配音？】
+用 scripts/make_audio.py 模板：改 SEGS 表（旁白文本+进入时刻），
+edge-tts 生成中文旁白（男声 zh-CN-YunyangNeural / 女声 zh-CN-XiaoxiaoNeural），
+自动校验旁白不超场景，并合成低音量氛围 BGM；最后按 SKILL.md 的 ffmpeg
+filter_complex 混音合成（adelay 对齐 + amix normalize=0）。
+需要先：pip install edge-tts numpy
+
+【常见问题】
+· 提示"无法加载 playwright-core"：回到环境要求第 4 步，在技能目录 npm install playwright-core
+· 提示"未找到 Chrome/Edge"：用 --browser "浏览器exe完整路径" 指定
+· 中文字幕变方块：video.html 字体保持 system-ui,"Microsoft YaHei"（模板默认已有）
+· 渲染太慢：先 --fps 15 出预览版确认节奏，再 30fps 出成片；60s 视频约 3~6 分钟
+· 视频无声音：默认只出画面；配音按【要配音？】节操作
+
+【版权】
+© 2026 昌明网络科技 · 66AI 平台技能包
+平台：https://api2.66ai.biz
+====================================================================

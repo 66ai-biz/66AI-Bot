@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Code Video Template</title>
+<style>
+  html,body{margin:0;padding:0;background:#0d1024;overflow:hidden}
+  #stage{width:1280px;height:720px;position:relative}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<script>
+/* ============================================================
+ * 代码视频工坊 · 模板：图解动画骨架（Canvas 2D）
+ * 契约: window.DURATION + window.renderFrame(t) —— 画面是时间纯函数
+ * ============================================================ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 1280, H = 720;
+
+window.DURATION = 6;
+
+/* ---------- 工具：缓动 / 伪随机 / 插值 ---------- */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const easeOutCubic  = x => 1 - Math.pow(1 - clamp01(x), 3);
+const easeInOutCubic= x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const easeOutBack   = x => { const c=1.70158; x=clamp01(x); return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const lerp = (a,b,t) => a + (b-a)*t;
+
+/* ---------- 背景层（时间弱相关：极缓慢漂移的网格与光斑） ---------- */
+const rnd = mulberry32(20261017);
+const dots = Array.from({length: 26}, () => ({ x: rnd()*W, y: rnd()*H, r: 60+rnd()*140, dx: (rnd()-.5)*8, dy:(rnd()-.5)*6, hue: 190+rnd()*60 }));
+
+function drawBackground(t){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0d1024'); g.addColorStop(1,'#131a3a');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // 细网格
+  ctx.strokeStyle = 'rgba(120,140,255,0.06)'; ctx.lineWidth = 1;
+  for(let x=0;x<=W;x+=64){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<=H;y+=64){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  // 光斑
+  for(const d of dots){
+    const x = (d.x + d.dx*t + W) % W, y = (d.y + d.dy*t + H) % H;
+    const rg = ctx.createRadialGradient(x,y,0,x,y,d.r);
+    rg.addColorStop(0, `hsla(${d.hue},80%,65%,0.10)`); rg.addColorStop(1,'transparent');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x,y,d.r,0,Math.PI*2); ctx.fill();
+  }
+}
+
+/* ---------- 字幕系统 ---------- */
+const SUBS = [
+  { start:0.4, end:2.0, text:'不用视频模型，用代码逐帧画' },
+  { start:2.3, end:4.0, text:'三步流水线：写 HTML → 逐帧渲染 → 合成 MP4' },
+  { start:4.4, end:6.0, text:'画面即代码 · 每一帧皆可复现' },
+];
+function drawSubtitle(t){
+  const s = SUBS.find(s => t>=s.start && t<s.end);
+  if(!s) return;
+  const local = (t - s.start) / (s.end - s.start);
+  const alpha = Math.min(1, local*6, (1-local)*6);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '500 26px system-ui, "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const y = H - 72;
+  // 底衬
+  const w = ctx.measureText(s.text).width + 56;
+  ctx.fillStyle = 'rgba(8,10,26,0.55)';
+  roundRect(W/2-w/2, y-24, w, 48, 12); ctx.fill();
+  ctx.fillStyle = '#e8ecff';
+  ctx.fillText(s.text, W/2, y);
+  ctx.restore();
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+/* ---------- 场景 1：标题 (0~2s) ----------
+ * 首帧规范：主标题 t=0 即以 ≥0.75 可见（接近完成态），装饰线才做 stagger */
+function sceneTitle(local){
+  const lines = ['代码视频工坊', 'Code Video Studio'];
+  const sizes = [72, 30], ys = [H/2-40, H/2+34];
+  lines.forEach((txt, i) => {
+    const p = Math.max(0.75, easeOutCubic(clamp01((local - i*0.18) / 0.7)));
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.translate(W/2, ys[i]);
+    // 逐字 reveal：按 p 裁剪绘制
+    ctx.font = `${i? '300':'700'} ${sizes[i]}px system-ui, "Microsoft YaHei", sans-serif`;
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    const total = ctx.measureText(txt).width;
+    const tw = total * p;
+    ctx.beginPath(); ctx.rect(-total/2, -80, tw, 160); ctx.clip();
+    ctx.fillStyle = i? '#9fb0e8' : '#f2f5ff';
+    ctx.fillText(txt, -total/2, 0);
+    ctx.restore();
+  });
+  // 装饰线
+  const lp = easeOutCubic(clamp01((local-0.55)/0.45));
+  if(lp>0){
+    ctx.strokeStyle = 'rgba(90,220,255,0.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(W/2-220*lp, H/2+78); ctx.lineTo(W/2+220*lp, H/2+78); ctx.stroke();
+  }
+}
+
+/* ---------- 场景 2：流水线 (2~4s) ---------- */
+function scenePipeline(local){
+  const nodes = [
+    { label:'写 HTML',    icon:'</>'  },
+    { label:'逐帧渲染',   icon:'▣▣▣' },
+    { label:'合成 MP4',   icon:'▶'    },
+  ];
+  const cx = W/2, cy = H/2 - 10, gap = 320;
+  const xs = [cx-gap, cx, cx+gap];
+  // 连接线（先于节点生长）
+  for(let i=0;i<2;i++){
+    const p = easeInOutCubic(clamp01((local - 0.35 - i*0.25) / 0.5));
+    if(p<=0) continue;
+    const x1 = xs[i]+92, x2 = lerp(xs[i]+92, xs[i+1]-92, p);
+    ctx.strokeStyle='rgba(90,220,255,0.85)'; ctx.lineWidth=2.5;
+    ctx.setLineDash([8,7]); ctx.beginPath(); ctx.moveTo(x1,cy); ctx.lineTo(x2,cy); ctx.stroke(); ctx.setLineDash([]);
+    // 流动光点
+    const fx = lerp(xs[i]+92, xs[i+1]-92, (local*1.6 - i*0.25) % 1);
+    if(fx>xs[i]+92 && fx<xs[i+1]-92){
+      ctx.fillStyle='#5adcff'; ctx.beginPath(); ctx.arc(fx,cy,4,0,Math.PI*2); ctx.fill();
+    }
+  }
+  // 节点卡片
+  nodes.forEach((n,i) => {
+    const p = easeOutBack(clamp01((local - i*0.28) / 0.6));
+    if(p<=0) return;
+    ctx.save();
+    ctx.translate(xs[i], cy); ctx.scale(p,p);
+    ctx.fillStyle='rgba(24,30,66,0.92)';
+    ctx.strokeStyle='rgba(120,150,255,0.5)'; ctx.lineWidth=1.5;
+    roundRect(-92,-92,184,184,20); ctx.fill(); ctx.stroke();
+    ctx.textAlign='center';
+    ctx.font='700 40px Consolas, monospace'; ctx.fillStyle='#7fe3ff';
+    ctx.fillText(n.icon, 0, -18);
+    ctx.font='500 24px system-ui, "Microsoft YaHei", sans-serif'; ctx.fillStyle='#e8ecff';
+    ctx.fillText(n.label, 0, 44);
+    ctx.restore();
+  });
+}
+
+/* ---------- 场景 3：结尾卡 (4~6s) ---------- */
+function sceneEnd(local){
+  const p  = easeOutCubic(clamp01(local/0.6));
+  const p2 = easeOutCubic(clamp01((local-0.25)/0.6));
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.globalAlpha = p;
+  // 圆环
+  ctx.strokeStyle='#5adcff'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.arc(0,-38, 44, -Math.PI/2, -Math.PI/2 + Math.PI*2*easeInOutCubic(p2)); ctx.stroke();
+  ctx.fillStyle='#5adcff'; ctx.font='700 34px Consolas, monospace'; ctx.textAlign='center';
+  ctx.fillText('▶', 0, -27);
+  ctx.font='600 44px system-ui, "Microsoft YaHei", sans-serif'; ctx.fillStyle='#f2f5ff';
+  ctx.globalAlpha = p2;
+  ctx.fillText('下一支片子，从一段代码开始', 0, 56);
+  ctx.restore();
+}
+
+/* ---------- 场景调度 ---------- */
+const SCENES = [
+  { start:0.0, end:2.0, draw: t => sceneTitle(t) },
+  { start:2.0, end:4.0, draw: t => scenePipeline(t) },
+  { start:4.0, end:6.0, draw: t => sceneEnd(t) },
+];
+
+/* ---------- 程序化自检（契约，可选）----------
+ * selfCheck(t)：t 为当前帧秒数。返回 [{level:'warn'|'error', msg}]，供 render.mjs --check 收集。
+ * 建议按项目补充断言：文本溢出、元素越界、对比度、场景覆盖、首帧主体等。 */
+window.selfCheck = function(t){
+  const issues = [];
+  // 0) 首帧主体检测：t≈0 时画布必须有足够多的非背景像素（首帧规范）
+  if (t !== undefined && t < 0.05) {
+    try {
+      const img = ctx.getImageData(0, 0, W, H).data;
+      const b = [img[8], img[9], img[10]]; // 左上角背景参考色
+      let diff = 0, total = 0;
+      for (let i = 0; i < img.length; i += 64) {
+        total++;
+        if (Math.abs(img[i]-b[0]) + Math.abs(img[i+1]-b[1]) + Math.abs(img[i+2]-b[2]) > 60) diff++;
+      }
+      const ratio = diff / total;
+      if (ratio < 0.008) issues.push({level:'error', msg:`首帧画面近空白(主体像素仅 ${Math.round(ratio*100)}%)，违反首帧规范: 主体内容须在 t=0 可见`});
+    } catch(e) { /* DOM 场景无 canvas，跳过 */ }
+  }
+  // 1) 字幕宽度不超出安全区
+  ctx.save();
+  ctx.font = '500 26px system-ui, "Microsoft YaHei", sans-serif';
+  for(const s of SUBS){
+    const w = ctx.measureText(s.text).width + 56;
+    if(w > W - 120) issues.push({level:'warn', msg:`字幕可能过宽(${Math.round(w)}px): "${s.text}"`});
+  }
+  ctx.restore();
+  // 2) 场景时间轴覆盖完整且不重叠
+  const sorted = [...SCENES].sort((a,b)=>a.start-b.start);
+  let cursor = 0;
+  for(const s of sorted){
+    if(s.start > cursor + 1e-6) issues.push({level:'error', msg:`时间轴空洞: ${cursor.toFixed(2)}s ~ ${s.start.toFixed(2)}s 无场景`});
+    if(s.start < cursor - 1e-6) issues.push({level:'warn', msg:`场景重叠: ${s.start.toFixed(2)}s 与上一场景结束 ${cursor.toFixed(2)}s`});
+    cursor = Math.max(cursor, s.end);
+  }
+  // 3) DURATION 与最后场景一致
+  if(Math.abs(cursor - window.DURATION) > 0.01)
+    issues.push({level:'warn', msg:`DURATION(${window.DURATION}s) 与场景终点(${cursor.toFixed(2)}s)不一致`});
+  return issues;
+};
+
+/* ---------- 契约入口 ---------- */
+window.renderFrame = function(t){
+  drawBackground(t);
+  for(const s of SCENES){
+    if(t >= s.start && t < s.end){
+      ctx.save();
+      // 首帧规范：首场景(start===0)不做入场淡入，保证 t=0 主体可见
+      const inP  = s.start === 0 ? 1 : easeOutCubic(clamp01((t - s.start) / 0.35));
+      const outP = easeOutCubic(clamp01((s.end - t) / 0.35));
+      ctx.globalAlpha = Math.min(inP, outP);
+      s.draw(t - s.start);
+      ctx.restore();
+    }
+  }
+  drawSubtitle(t);
+};
+renderFrame(0);
+</script>
+</body>
+</html>
