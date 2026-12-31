@@ -4,6 +4,8 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.25] - 2026-12-31
+
 ### Added
 
 - Unified 66AI Chat, Seedance media generation (10s video / 100s animation / image) and Open Computer Use into `unified/`, registered as bundled skills alongside the eleven cm.66ai.biz skills.
