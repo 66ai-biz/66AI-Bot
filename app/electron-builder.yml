@@ -28,6 +28,8 @@ extraResources:
     to: office-skills
   - from: assets/cm-skills
     to: cm-skills
+  - from: ../unified
+    to: unified
 # node-pty, sharp and koffi ship prebuilt binaries for each platform. A rebuild would compile
 # node-pty from source and needs a C++ toolchain.
 npmRebuild: false

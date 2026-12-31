@@ -1,0 +1,37 @@
+{
+  "name": "66ai-chat",
+  "version": "3.3.0",
+  "description": "66AI Chat - Independent open-source bilingual chat tool with official 66ai model and cm.66ai.biz accounts",
+  "main": "electron/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "66AI",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "electron": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "dist:mac-zip": "electron-builder --mac --x64 --dir && electron-builder --mac --arm64 --dir",
+    "dist:mac-app": "python scripts/build-mac-app.py",
+    "dist:dir": "electron-builder --dir"
+  },
+  "keywords": [
+    "chat",
+    "open-source",
+    "bilingual",
+    "i18n",
+    "self-hosted",
+    "open-protocol",
+    "66ai"
+  ],
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "26.0.12"
+  }
+}
