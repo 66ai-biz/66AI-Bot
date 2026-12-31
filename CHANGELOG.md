@@ -4,6 +4,12 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.26] - 2026-12-31
+
+### Added
+
+- A visible "66AI 三合一" hub: a floating button in the main window and a tray submenu open a dedicated window with three working panels — 66AI Chat (bundled local server), Seedance media generation (10s video / 100s animation / image, using the signed-in account's key by default) and Open Computer Use (ocu desktop automation).
+
 ## [0.2.25] - 2026-12-31
 
 ### Added

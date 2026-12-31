@@ -25,6 +25,7 @@ import { copyData, moveProblem } from './move-data.mjs'
 import { quarantineBrokenPatches } from './patch-guard.mjs'
 import { CHECK_PROFILE, PROFILE } from './profile.mjs'
 import { createShell, SHELL_TEXT } from './shell.mjs'
+import { createUnifiedHub } from './unified-hub.mjs'
 import { UPDATE_TEXT, watchReleases, watchUpdates } from './updates.mjs'
 import { createDeferredPrompt } from './update-prompt.mjs'
 import { accountState, configureAccount, loginAccount, logoutAccount, planState, recordSpend, syncAccountPoints } from './auth.mjs'
@@ -50,7 +51,28 @@ const IPC = {
   authState: '66ai-bot:auth-state', authLogin: '66ai-bot:auth-login',
   authLogout: '66ai-bot:auth-logout', accountChanged: '66ai-bot:account-changed',
   authShowLogin: '66ai-bot:auth-show-login', authOpen: '66ai-bot:auth-open', authCheckPlan: '66ai-bot:auth-check-plan',
+  unifiedOpen: '66ai-bot:unified-open',
 }
+// A visible entry point in the main window for the bundled 66AI Chat / Seedance / Computer Use hub.
+// Idempotent and guarded: the Host's page re-renders, and CDP checks fail on page errors.
+const UNIFIED_BUTTON_SCRIPT = `(() => {
+  if (document.getElementById('bt-unified-hub')) return
+  if (!window.dsBotApp || !window.dsBotApp.unified || !document.body) return
+  const btn = document.createElement('button')
+  btn.id = 'bt-unified-hub'
+  btn.type = 'button'
+  btn.title = '66AI Chat · Seedance 生视频 · 电脑操作助手'
+  btn.textContent = '✦ 66AI 三合一'
+  Object.assign(btn.style, {
+    position: 'fixed', left: '12px', bottom: '14px', zIndex: '99999',
+    padding: '8px 13px', borderRadius: '10px', border: '1px solid rgba(255,255,255,.25)',
+    background: 'linear-gradient(135deg,#2563EB,#1D4ED8)', color: '#fff',
+    font: '600 12px/1.2 system-ui, sans-serif', cursor: 'pointer',
+    boxShadow: '0 6px 18px rgba(37,99,235,.34)', letterSpacing: '.2px'
+  })
+  btn.addEventListener('click', () => { window.dsBotApp.unified.open('chat') })
+  document.body.appendChild(btn)
+})()`
 // A cookie export larger than this is not a cookie export.
 const IMPORT_FILE_MAX = 32 * 1024 * 1024
 const MOVE_PROBLEMS = { drive: 'moveDrive', nested: 'moveNested', workspace: 'moveWorkspace', program: 'inProgram', notEmpty: 'moveNotEmpty' }
@@ -110,6 +132,11 @@ const botViews = new BotViews({
   onChange: state => mainWindow?.webContents.send(IPC.browserViewChanged, state),
 })
 const cookieImports = new CookieImports()
+const unifiedHub = createUnifiedHub({
+  BrowserWindow, iconFile,
+  authState: () => accountState(),
+  dataDir: join(app.getPath('userData'), '66ai-chat'),
+})
 
 // The window and the tray: closing the window hides it, the tray is the way back to it and
 // the tray's Quit is the one ordinary way out.
@@ -128,6 +155,14 @@ const shell = createShell({
     target.focus()
   },
   quit: () => { app.quit() },
+  extra: () => [{
+    label: '66AI 三合一',
+    submenu: [
+      { label: '66AI Chat 对话', click: () => { void unifiedHub.open('chat').catch(() => {}) } },
+      { label: 'Seedance 生视频', click: () => { void unifiedHub.open('seedance').catch(() => {}) } },
+      { label: '电脑操作助手', click: () => { void unifiedHub.open('computer').catch(() => {}) } },
+    ],
+  }],
   busy: () => choosing !== undefined || copying !== undefined,
   // Before the first run has chosen its places there is no window to show, and before the
   // first load of the Host there is no address to load.
@@ -137,7 +172,7 @@ const shell = createShell({
   fallback: { show: (options) => dialog.showMessageBox(options) },
 })
 // The tray icon goes away with the app, and a late answer to the close notice hides nothing.
-app.once('will-quit', () => { shell.dispose(); botViews.dispose(); updates?.stop() })
+app.once('will-quit', () => { shell.dispose(); botViews.dispose(); unifiedHub.dispose(); updates?.stop() })
 
 // A packaged app started through an 8.3 short path or a junction restarts once on the
 // canonical path: the lock below and every path the Host sees then agree with the long
@@ -375,6 +410,11 @@ async function start() {
     })
   }
 
+  ipcMain.handle(IPC.unifiedOpen, (event, tab) => {
+    if (!fromWindow(event)) return false
+    void unifiedHub.open(typeof tab === 'string' ? tab : 'chat').catch(() => {})
+    return true
+  })
   setMenu()
   // A packaged app has the icon in its bundle; Electron's own run shows Electron's.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(iconFile)
@@ -888,6 +928,7 @@ function createWindow() {
   }
   const fonts = readFileSync(join(here, 'fonts.css'), 'utf8')
   contents.on('dom-ready', () => { void contents.insertCSS(fonts) })
+  contents.on('dom-ready', () => { void contents.executeJavaScript(UNIFIED_BUTTON_SCRIPT).catch(() => {}) })
   contents.setWindowOpenHandler(({ url }) => {
     // DSH's sign-in opens a blank window during the click and sends it to the sign-in page later.
     if (url === 'about:blank') return { action: 'allow', overrideBrowserWindowOptions: { show: false, webPreferences: { sandbox: true, webviewTag: false } } }

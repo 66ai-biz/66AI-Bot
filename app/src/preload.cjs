@@ -17,6 +17,10 @@ if (host !== undefined && location.origin === host) {
     browser: browserBridge(),
     // The app's own updater, for the About row's state and buttons.
     updates: updatesBridge(),
+    // The visible 66AI 三合一 hub (66AI Chat, Seedance media, Computer Use).
+    unified: {
+      open: (tab) => ipcRenderer.invoke('66ai-bot:unified-open', typeof tab === 'string' ? tab : 'chat'),
+    },
   })
   const caption = process.argv.find(value => value.startsWith('--66ai-bot-caption='))
   if (caption !== undefined) {
