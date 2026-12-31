@@ -4,6 +4,11 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- Unified 66AI Chat, Seedance media generation (10s video / 100s animation / image) and Open Computer Use into `unified/`, registered as bundled skills alongside the eleven cm.66ai.biz skills.
+- Added a signed Android WebView mobile shell (`mobile/android-webview`) that shares the 66AI Chat web front end, with a configurable server URL and an offline-capable Gradle build script.
+
 ## [0.2.24] - 2026-12-30
 
 ### Added
