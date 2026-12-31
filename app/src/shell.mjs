@@ -133,7 +133,6 @@ export function createShell(options) {
         image, tooltip: text().tooltip,
         open: { label: text().open, run: () => { open() } },
         quit: { label: text().quit, run: () => { quit() } },
-        extra: options.extra,
         log,
       })
     } catch (error) {

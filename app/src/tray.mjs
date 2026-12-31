@@ -9,23 +9,20 @@
  *   tooltip: string,
  *   open: { label: string, run: () => void },
  *   quit: { label: string, run: () => void },
- *   extra?: () => object[],
  *   log?: Pick<Console, 'warn'>,
- * }} options the mark, the tooltip and the entries of the menu
+ * }} options the mark, the tooltip and the two entries of the menu
  * @returns {{ tray: object, relabel: () => void, dispose: () => void }}
  */
-export function createTray({ Tray, Menu, platform, image, tooltip, open, quit, extra, log = console }) {
+export function createTray({ Tray, Menu, platform, image, tooltip, open, quit, log = console }) {
   const tray = new Tray(image)
   let disposed = false
   const relabel = () => {
     tray.setToolTip(tooltip)
-    const items = [
+    tray.setContextMenu(Menu.buildFromTemplate([
       { label: open.label, click: () => { open.run() } },
-    ]
-    const added = typeof extra === 'function' ? extra() : []
-    if (added.length > 0) items.push({ type: 'separator' }, ...added)
-    items.push({ type: 'separator' }, { label: quit.label, click: () => { quit.run() } })
-    tray.setContextMenu(Menu.buildFromTemplate(items))
+      { type: 'separator' },
+      { label: quit.label, click: () => { quit.run() } },
+    ]))
   }
   // macOS opens the menu of the icon instead of a click of its own; there the menu is the
   // way back to the window.

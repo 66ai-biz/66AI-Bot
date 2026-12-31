@@ -4,19 +4,6 @@ All notable changes to 66AI Bot are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
-## [0.2.26] - 2026-12-31
-
-### Added
-
-- A visible "66AI 三合一" hub: a floating button in the main window and a tray submenu open a dedicated window with three working panels — 66AI Chat (bundled local server), Seedance media generation (10s video / 100s animation / image, using the signed-in account's key by default) and Open Computer Use (ocu desktop automation).
-
-## [0.2.25] - 2026-12-31
-
-### Added
-
-- Unified 66AI Chat, Seedance media generation (10s video / 100s animation / image) and Open Computer Use into `unified/`, registered as bundled skills alongside the eleven cm.66ai.biz skills.
-- Added a signed Android WebView mobile shell (`mobile/android-webview`) that shares the 66AI Chat web front end, with a configurable server URL and an offline-capable Gradle build script.
-
 ## [0.2.24] - 2026-12-30
 
 ### Added

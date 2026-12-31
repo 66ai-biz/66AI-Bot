@@ -42,8 +42,6 @@ if (!existsSync(executable)) {
     join('office-skills', 'office', 'SKILL.md'),
     ...['codevideo', 'compdf', 'computeruse', 'fashionvideo', 'handsondeck', 'jianying', 'leadflow', 'photo', 'replica', 'tiktok', 'translate']
       .map(name => join('cm-skills', name, 'SKILL.md')),
-    ...['66ai-chat', 'computer-use', 'seedance']
-      .map(name => join('unified', name, 'SKILL.md')),
     join('app.asar.unpacked', 'node_modules', '@deepseek-ai', 'libreoffice-kit', 'lib', 'cli.js'),
     join('app.asar.unpacked', 'node_modules', '66ai-bot', 'office.js'),
   ]

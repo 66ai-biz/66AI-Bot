@@ -12,14 +12,14 @@ fs.writeFileSync('index.html', h);
 console.log('links replaced:', n);
 
 const html = fs.readFileSync('index.html', 'utf8');
-const DL_PROXY = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.26/66ai-bot-0.2.26-win-x64.exe';
-const DL_RAW = 'https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.26/66ai-bot-0.2.26-win-x64.exe';
-const DL_MAC_ARM64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.26/66ai-bot-0.2.26-mac-arm64.zip';
-const DL_MAC_X64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.26/66ai-bot-0.2.26-mac-x64.zip';
+const DL_PROXY = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-win-x64.exe';
+const DL_RAW = 'https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-win-x64.exe';
+const DL_MAC_ARM64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-mac-arm64.zip';
+const DL_MAC_X64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-mac-x64.zip';
 const DOWNLOADS = {
-  win:         { url: DL_PROXY,     file: '66ai-bot-0.2.26-win-x64.exe',   size: 331926020 },
-  'mac-arm64': { url: DL_MAC_ARM64, file: '66ai-bot-0.2.26-mac-arm64.zip', size: 396151354 },
-  'mac-x64':   { url: DL_MAC_X64,   file: '66ai-bot-0.2.26-mac-x64.zip',   size: 408998742 },
+  win:         { url: DL_PROXY,     file: '66ai-bot-0.2.24-win-x64.exe',   size: 331569731 },
+  'mac-arm64': { url: DL_MAC_ARM64, file: '66ai-bot-0.2.24-mac-arm64.zip', size: 395867459 },
+  'mac-x64':   { url: DL_MAC_X64,   file: '66ai-bot-0.2.24-mac-x64.zip',   size: 408714223 },
 };
 
 // Homepage screenshots: base64-embedded JPEGs served at /shots/N.jpg.
