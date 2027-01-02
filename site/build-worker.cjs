@@ -14,12 +14,8 @@ console.log('links replaced:', n);
 const html = fs.readFileSync('index.html', 'utf8');
 const DL_PROXY = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-win-x64.exe';
 const DL_RAW = 'https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-win-x64.exe';
-const DL_MAC_ARM64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-mac-arm64.zip';
-const DL_MAC_X64 = 'https://gh-proxy.com/https://github.com/66ai-biz/66AI-Bot/releases/download/v0.2.24/66ai-bot-0.2.24-mac-x64.zip';
 const DOWNLOADS = {
-  win:         { url: DL_PROXY,     file: '66ai-bot-0.2.24-win-x64.exe',   size: 331569731 },
-  'mac-arm64': { url: DL_MAC_ARM64, file: '66ai-bot-0.2.24-mac-arm64.zip', size: 395867459 },
-  'mac-x64':   { url: DL_MAC_X64,   file: '66ai-bot-0.2.24-mac-x64.zip',   size: 408714223 },
+  win: { url: DL_PROXY, file: '66ai-bot-0.2.24-win-x64.exe', size: 331569731 },
 };
 
 // Homepage screenshots: base64-embedded JPEGs served at /shots/N.jpg.
@@ -29,8 +25,6 @@ const w = `// 66AI Bot homepage + download worker - generated
 const HTML = ${JSON.stringify(html)};
 const DL_PROXY = ${JSON.stringify(DL_PROXY)};
 const DL_RAW = ${JSON.stringify(DL_RAW)};
-const DL_MAC_ARM64 = ${JSON.stringify(DL_MAC_ARM64)};
-const DL_MAC_X64 = ${JSON.stringify(DL_MAC_X64)};
 const DOWNLOADS = ${JSON.stringify(DOWNLOADS, null, 2)};
 const SHOTS = ${JSON.stringify(SHOTS)};
 
@@ -102,8 +96,6 @@ export default {
     const u = new URL(request.url);
     if (u.pathname === '/download') return redirect(DL_PROXY);
     if (u.pathname === '/download-raw') return redirect(DL_RAW);
-    if (u.pathname === '/download-mac-arm64') return redirect(DL_MAC_ARM64);
-    if (u.pathname === '/download-mac-x64') return redirect(DL_MAC_X64);
     if (u.pathname === '/api/download-info') {
       const d = DOWNLOADS[u.searchParams.get('p') || 'win'];
       if (!d) return new Response('Not Found', { status: 404 });
